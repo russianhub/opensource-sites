@@ -6,6 +6,11 @@
   const dict=(window.SPARK_I18N)||{en:{},ru:{}};
   const extra={
     en:{
+      '桌宠更新说明':'Desktop pet release notes',
+      '打字时，小乌龟会伸脖子':'The little turtle stretches as you type',
+      '待机':'Idle',
+      '打字时':'Typing',
+      '在「旁译设置 → 输入 → 桌宠」开启。':'Turn it on in Pangyi Settings → Input → Desktop pet.',
       '俄语学习,俄语词典,俄语翻译,俄语入门,俄语资源,找语伴,旁译输入法':'Russian learning, Russian dictionaries, Russian translation, beginner Russian, Russian resources, language partners, Pangyi input',
       '俄语星球：171 个精选俄语学习与留学资源，每条都有推荐理由和评级':'Russian Hub: 171 picked resources for learning Russian and studying in Russia, each with a reason and a rating',
       '下载旁译':'Download Pangyi',
@@ -16,6 +21,11 @@
       '首次运行若出现 SmartScreen 提示，点「更多信息」→「仍要运行」（个人开发者，暂未购买代码签名证书）。安装后重启已打开的软件，按 Win + 空格 切换到「旁译」。':'On first launch SmartScreen may show a warning — click “More info” → “Run anyway” (independent developer, no code-signing certificate yet). After installing, restart open apps and press Win + Space to switch to Pangyi.'
     },
     ru:{
+      '桌宠更新说明':'О настольном питомце',
+      '打字时，小乌龟会伸脖子':'Черепашка вытягивает шею, когда вы печатаете',
+      '待机':'В покое',
+      '打字时':'При наборе',
+      '在「旁译设置 → 输入 → 桌宠」开启。':'Включите в настройках Pangyi → Ввод → Настольный питомец.',
       '俄语学习,俄语词典,俄语翻译,俄语入门,俄语资源,找语伴,旁译输入法':'изучение русского, словари, перевод, русский для начинающих, ресурсы, языковые партнёры, ввод Pangyi',
       '俄语星球：171 个精选俄语学习与留学资源，每条都有推荐理由和评级':'Русская планета: 171 отобранных ресурсов для изучения русского и учёбы в России, и у каждого есть причина и оценка',
       '171 个入口，分成学语言、在俄生活、软件和资料。打开的是各网站自己的页面。':'171 записей: изучение языка, жизнь в России, программы и материалы. Каждая ссылка открывает страницу самого сайта.',
