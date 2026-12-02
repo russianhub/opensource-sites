@@ -1,19 +1,17 @@
 {
-  "version": "4.21.0",
-  "released": "2026-11-28",
+  "version": "4.22.0",
+  "released": "2026-12-02",
   "notes": [
-    "旁译 v4.21.0｜个人词库编辑器",
-    "在设置里管理个人词库，也可以直接保存正在输入的候选。比如，输入 mygate 就能调出「登机口 · мой выход」。",
-    "[下载 Windows 安装包](https://github.com/russianhub/pangyi/releases/download/v4.21.0/pangyi-v4.21.0.exe) · [SHA256 校验文件](http",
-    "在设置里管理个人词库",
-    "在「旁译设置 → 词库」新增、搜索、编辑或批量删除词条，也可以覆盖已有词的俄语释义。",
-    "自定义词条的权重可填 −9999 至 9999，留空默认为 0。同音候选可用「上移」「下移」调整，也可以点「最高权重」。保存后重新输入完整拼音即可看到变化。",
-    "内置出行、点餐和办公三套词典。导入本地 TSV 时可预览新增、跳过、覆盖及合并的条数，格式有误的行会注明行号和原因。支持旧版 TSV，以及带名称、作者、版本、语言和说明的新词典。 [词典格式与示例](https://github.com/r",
-    "删除、导入、调权重和快速加词可撤销，最多保留最近 10 步，重开设置后仍可使用。导入和升级前会备份已有词库，最近 5 份自动备份会保留。也可用「一键导出备份」单独保存。"
+    "旁译 v4.22.0｜Windows 乌龟桌宠",
+    "[下载 Windows 安装包](https://github.com/russianhub/pangyi/releases/download/v4.22.0/pangyi-v4.22.0.exe) · [SHA256 校验文件](http",
+    "在「旁译设置 → 输入 → 桌宠」勾选「显示桌宠」。桌宠默认关闭。",
+    "中文输入时，乌龟会随未上屏拼音的长度伸缩脖子。上屏、清空或取消组合后收回。动画修复了伸长过程中脖子下缘闪动的问题。",
+    "可拖动乌龟到喜欢的位置，旁译会保存开关和位置。透明区域可穿透，拖动设计为保留原输入窗口的焦点。",
+    "运行安装包可覆盖升级。如果某个程序仍加载着旧版旁译，关闭并重新打开该程序。Windows 构建和自动测试结果及实机验收清单见[桌宠 PR](https://github.com/russianhub/pangyi/pull/30)。"
   ],
-  "url": "https://github.com/russianhub/pangyi/releases/download/v4.21.0/pangyi-v4.21.0.exe",
+  "url": "https://github.com/russianhub/pangyi/releases/download/v4.22.0/pangyi-v4.22.0.exe",
   "mirrors": [],
-  "sha256": "e0b63bdf48005c0765ab3041b4e598a9408f27436464ac1e765962eb8ba91e0c",
-  "size": 212406784,
-  "sig": "dTytr/MLlIoDjhjFiLc/R4Rdnxjeb3bO14vNgC7luoDRkPQEYSUkNzb2W15aKRtV8OMDVxjQXY9WZDyY6P8XBg=="
+  "sha256": "57df90001bc8b7eea0d0c46ca8c8b95ea0cbb4b3811891890b059539f23e2738",
+  "size": 214649856,
+  "sig": "w12YZi2jfnTh5IuPQEThq05lhFTXHyZaSIPeGlSLGruEaNnjtm24+FquWWcCbQp5OPldcHBVF+auFx/SWnmcCQ=="
 }
