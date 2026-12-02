@@ -2551,16 +2551,16 @@ nav>.links a{height:32px;padding:0 10px}
 .site-chip{font-size:12px;line-height:1.7}
 .site-actions{flex-direction:row;align-items:center;gap:4px}
 .site-report{
-  width:auto;
-  height:28px;
-  padding:0 8px;
-  border:1px solid var(--line);
-  border-radius:999px;
-  background:var(--card);
+  width:32px;
+  height:32px;
+  padding:0;
+  border:0;
+  border-radius:50%;
+  background:transparent;
   color:var(--ink-3);
-  font:600 12px/1 var(--font-sans);
 }
-.site-report:hover{border-color:var(--ru-red);background:var(--card);color:var(--ru-red)}
+.site-report-icon{display:block;width:15px;height:15px}
+.site-report:hover{border-color:transparent;background:var(--accent-soft);color:var(--ink-2)}
 .resource-subfilter{font-size:14px}
 .resource-subfilter small{font-size:12px}
 .resource-guidance p,.parttime-rules p,.job-safety,.parttime-rules small{font-size:14px;line-height:1.7;color:var(--ink-2)}
@@ -2777,4 +2777,10 @@ footer{margin-left:0;margin-right:0}
 @media(max-width:560px){
   .lang-switch button{min-width:36px;padding:0 6px;font-size:11px}
   [data-lang="en"] .brand b,[data-lang="ru"] .brand b{font-size:13px}
+}
+
+/* v54 报告按钮：旗帜图标，避免被看成「已失效」状态 */
+@media(max-width:760px){
+  .site-report{width:44px;height:44px}
+  .site-report-icon{width:16px;height:16px}
 }
