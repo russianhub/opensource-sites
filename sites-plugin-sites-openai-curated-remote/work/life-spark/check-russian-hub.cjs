@@ -45,7 +45,7 @@ assert(html.includes('manifest.webmanifest')&&html.includes('rel="canonical"')&&
 assert(html.includes('id="sharePhrase"')&&html.includes('id="studyStreak"')&&app.includes('navigator.share')&&app.includes('russianStudyHistory'),'expect shareable daily study streak');
 assert(app.includes("serviceWorker.register('./sw.js')"),'expect offline service worker registration');
 for(const file of ['manifest.webmanifest','sw.js','robots.txt','sitemap.xml','favicon.svg','favicon-32.png','favicon-180.png','pwa-192.png','pwa-512.png','pwa-maskable-512.png','og-image.jpg'])assert(fs.existsSync('dist/'+file),file);
-for(const file of ['assets/pangyi/icon-128.png','assets/pangyi/candidate-window.png'])assert(fs.existsSync('dist/'+file),file);
+for(const file of ['assets/pangyi/icon-128.png','assets/pangyi/candidate-window.png','assets/pangyi/turtle-idle.png','assets/pangyi/turtle-typing.png'])assert(fs.existsSync('dist/'+file),file);
 assert(sites.filter(x=>x.cat==='job').every(x=>x.url.startsWith('https://'))&&html.includes('核验招聘方身份'),'expect safe HTTPS employment resources');
 assert(sites.filter(x=>x.cat==='parttime').length===16&&html.includes('studyinrussia.ru/en/education')&&html.includes('免工作许可'),'expect student part-time resources with official eligibility guidance');
 const employmentSites=sites.filter(x=>x.cat==='job'||x.cat==='parttime');
@@ -160,6 +160,6 @@ assert(!i18n.includes('location.assign')&&i18n.includes('history.replaceState')&
 assert(i18nDict.includes('Russian Hub')&&i18nDict.includes('Русская планета')&&i18nDict.includes('Learn Russian,'),'expect English and Russian copy for the homepage');
 for(const page of ['index','resources','about','roadmap','vocabulary','practice','dashboard','agent','igu-guide','auth','submit','status'])assert(fs.readFileSync(`dist/${page}.html`,'utf8').includes('i18n.js?v=2')&&fs.readFileSync(`dist/${page}.html`,'utf8').includes('i18n-dict.js?v=1'),`${page} should load the language switch`);
 assert(html.includes('完全离线')&&html.includes('输入法本体完全离线、不联网。更新提醒由独立更新程序完成，只查询版本清单，可在设置中关闭。'),'expect the offline badge plus the updater clarification');
-assert(html.includes('id="pangyi-dl"')&&html.includes('id="pangyi-mirror"')&&html.includes('hidden>备用下载</a>')&&html.includes('pangyi-dl.js?v=3'),'expect primary download button and a hidden backup link');
+assert(html.includes('id="pangyi-dl"')&&html.includes('id="pangyi-mirror"')&&html.includes('hidden>备用下载</a>')&&html.includes('pangyi-dl.js?v=4'),'expect primary download button and a hidden backup link');
 assert(i18n.includes('The input method itself is fully offline')&&i18n.includes('Сам метод ввода полностью офлайн')&&i18n.includes('Backup download')&&i18n.includes('Запасная загрузка'),'expect English and Russian copy for the offline note and backup download');
 console.log('Passed: Russian hub identity, 171 HTTPS resources including 28 Russia-study and 22 ISU links, complete local icons, safety disclosures, Pangyi prominence, original tools and accessibility hooks.');
