@@ -4,13 +4,14 @@ const assert=require('assert');
 
 const code=fs.readFileSync('dist/pangyi-dl.js','utf8');
 assert(!code.includes('innerHTML'),'pangyi-dl must not inject HTML');
-assert(code.includes("btn.setAttribute('href',m.url)"),'primary button must follow manifest url');
 
 function element(initial){
   const state={attrs:Object.assign({},initial&&initial.attrs),hidden:!!(initial&&initial.hidden),text:''};
   return {
     state,
     api:{
+      get href(){return state.attrs.href},
+      set href(value){state.attrs.href=String(value)},
       get hidden(){return state.hidden},
       set hidden(value){state.hidden=value},
       setAttribute(key,value){state.attrs[key]=String(value)},
@@ -33,6 +34,7 @@ function run(manifest,fetchImpl){
     'pangyi-mirror':mirror.api
   };
   const sandbox={
+    URL,
     document:{getElementById(id){return map[id]||null}},
     fetch:fetchImpl||(()=>Promise.resolve({ok:true,json:()=>Promise.resolve(manifest)}))
   };
@@ -43,19 +45,20 @@ function run(manifest,fetchImpl){
 (async()=>{
   const r2='https://download.eyuxq.com/pangyi-v4.19.0.exe';
   const github='https://github.com/russianhub/pangyi/releases/download/v4.19.0/pangyi-v4.19.0.exe';
+  const hash='a'.repeat(64);
   const withMirror=await run({
     version:'4.19.0',
     released:'2026-11-19',
     url:r2,
-    mirrors:[github,'http://insecure.example/pangyi.exe',r2],
-    sha256:'abc123',
+    mirrors:[r2,'http://insecure.example/pangyi.exe',github],
+    sha256:hash,
     size:1048576
   });
   assert.equal(withMirror.btn.attrs.href,r2,'primary href is the R2 url');
   assert.equal(withMirror.btn.attrs.download,'pangyi-v4.19.0.exe');
   assert.equal(withMirror.btn.attrs.target,undefined,'direct download drops the new-tab target');
   assert.equal(withMirror.ver.text,'v4.19.0');
-  assert.ok(withMirror.meta.text.includes('SHA256 abc123'),'checksum stays visible');
+  assert.ok(withMirror.meta.text.includes('SHA256 '+hash),'checksum stays visible');
   assert.equal(withMirror.meta.hidden,false);
   assert.equal(withMirror.mirror.hidden,false,'first different https mirror is shown');
   assert.equal(withMirror.mirror.attrs.href,github);
@@ -66,15 +69,21 @@ function run(manifest,fetchImpl){
     released:'2026-11-19',
     url:github,
     mirrors:[],
-    sha256:'abc123',
+    sha256:hash,
     size:193165312
   });
   assert.equal(noMirror.btn.attrs.href,github);
   assert.equal(noMirror.mirror.hidden,true,'empty mirrors keep the backup link hidden');
-  assert.ok(noMirror.meta.text.includes('184.2 MB'));
+  assert.ok(noMirror.meta.text.includes('184.2 MiB'));
 
   const sameMirror=await run({version:'4.19.0',url:r2,mirrors:[r2],sha256:'abc',size:1});
   assert.equal(sameMirror.mirror.hidden,true,'a mirror identical to the primary url stays hidden');
+
+  const invalid=await run({version:'4.19.0',url:'http://insecure.example/pangyi.exe'});
+  assert.equal(invalid.btn.attrs.href,'https://github.com/russianhub/pangyi/releases/latest');
+  assert.equal(invalid.ver.text,'');
+  const malformedHash=await run({version:'4.19.0',url:github,sha256:'abc123'});
+  assert.equal(malformedHash.meta.hidden,true,'do not show incomplete hashes');
 
   const failed=await run(null,()=>Promise.reject(new Error('offline')));
   assert.equal(failed.btn.attrs.href,'https://github.com/russianhub/pangyi/releases/latest');
