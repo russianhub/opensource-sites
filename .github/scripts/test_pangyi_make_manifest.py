@@ -135,6 +135,13 @@ class ManifestTests(unittest.TestCase):
             with self.assertRaises(InvalidSignature):
                 public.verify(signature, bad)
 
+    def test_long_markdown_link_does_not_hide_following_text(self):
+        target = "https://example.test/" + "a" * 160
+        manifest = self.run_manifest(
+            RELEASE_BODY=f"- [下载 Windows 安装包]({target}) · 下载后核对 SHA256。"
+        )
+        self.assertEqual(manifest["notes"], ["下载 Windows 安装包 · 下载后核对 SHA256。"])
+
     def test_trailing_slash_on_download_base(self):
         manifest = self.run_manifest(DOWNLOAD_BASE="https://download.eyuxq.com/", MIRROR_URL=MIRROR)
         self.assertEqual(manifest["url"], "https://download.eyuxq.com/pangyi-v4.19.0.exe")
