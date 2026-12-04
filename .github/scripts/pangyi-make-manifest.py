@@ -46,7 +46,7 @@ for line in body.splitlines():
     line = re.sub(r"(?<!\w)<?https?://[^\s>]+>?", "", line).strip()
     line = line.replace("**", "").replace("`", "").strip()
     if line:
-        notes.append(line if len(line) <= 120 else line[:119].rstrip() + "…")
+        notes.append(line[:120])
     if len(notes) >= 8:
         break
 
