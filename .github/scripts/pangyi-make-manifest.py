@@ -37,9 +37,14 @@ with open(exe_path, "rb") as f:
 sha256 = h.hexdigest()
 size = os.path.getsize(exe_path)
 
+# The Windows updater renders plain text, not Markdown links.
+# Strip link destinations before trimming so a long link cannot leak a fragment.
 notes = []
 for line in body.splitlines():
     line = re.sub(r"^[\s>#*\-•]+", "", line).strip()
+    line = re.sub(r"\[([^\]]+)\]\(https?://[^\s)]+\)", r"\1", line)
+    line = re.sub(r"(?<!\w)<?https?://[^\s>]+>?", "", line).strip()
+    line = line.replace("**", "").replace("`", "").strip()
     if line:
         notes.append(line[:120])
     if len(notes) >= 8:

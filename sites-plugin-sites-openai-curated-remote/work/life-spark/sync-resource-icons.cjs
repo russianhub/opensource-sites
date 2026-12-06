@@ -15,6 +15,9 @@ fs.mkdirSync(output,{recursive:true});
 
 const targetFor=site=>path.join(output,`${site.key}.png`);
 const valid=file=>fs.existsSync(file)&&fs.statSync(file).size>=100;
+const pangyiIcon=path.join(root,'dist/assets/pangyi/icon-128.png');
+const pangyiCard=path.join(output,'pangyi.png');
+const pangyiIconMatches=()=>valid(pangyiIcon)&&valid(pangyiCard)&&fs.readFileSync(pangyiIcon).equals(fs.readFileSync(pangyiCard));
 const iconAliases={
   'isu-library':'isu-main',
   'isu-lka':'isu-main',
@@ -37,6 +40,10 @@ const iconSources=site=>{
 };
 
 if(checkOnly){
+  if(!pangyiIconMatches()){
+    console.error('Pangyi homepage and resource-card icons must match.');
+    process.exit(1);
+  }
   const documented=fs.existsSync(missingFile)?JSON.parse(fs.readFileSync(missingFile,'utf8')):[];
   const undocumented=sites.filter(site=>!valid(targetFor(site))&&!documented.includes(site.key));
   if(undocumented.length){
@@ -46,6 +53,9 @@ if(checkOnly){
   console.log(`Resource icons checked: ${sites.length-documented.length} local, ${documented.length} documented initial-letter fallbacks.`);
   process.exit(0);
 }
+
+if(!valid(pangyiIcon)) throw new Error('Missing canonical Pangyi icon');
+if(!pangyiIconMatches()) fs.copyFileSync(pangyiIcon,pangyiCard);
 
 let cursor=0;
 let copied=0;
