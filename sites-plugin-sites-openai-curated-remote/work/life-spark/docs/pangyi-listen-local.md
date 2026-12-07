@@ -29,3 +29,13 @@ VOICE_TRIAL_SECONDS=60 VOICE_STATE_DIR="$(mktemp -d)" node serve.cjs 3010
 稳定 400 ms 且超过 4 个词的临时句可以提前请求 MyMemory。超过 12 个词或 1.2 秒无新内容会提前出一段。提前出段会把当时的俄语锁定，浏览器晚些时候的修订可能无法反映在这一段。预翻译和重试同样计入每分钟 20 次的 IP 限额。
 
 五条固定短句在单个 Cloud 环境内测得：MyMemory 本地冷缓存 4 条成功平均 1243 ms、1 条超时；4 条已命中本地缓存的请求各约 2 ms。Google 的公开网页翻译端点同组 3 条成功平均 1509 ms、2 条超时，该结果不代表正式 Google Cloud Translation API。
+
+### 星火俄译中对照
+
+在讯飞星辰 MaaS 的 API Key 管理中领取 1.7B 的调用权限，把密钥通过运行环境注入为 `SPARK_API_KEY`。密钥只供测试脚本读取。
+
+```sh
+node --use-env-proxy benchmark-voice-translation.cjs
+```
+
+脚本用 8 条俄语样本在同一环境内比较 MyMemory 和 Spark-X2.5-1.7B，输出整句延迟、成功率、P95、800 ms 内完成的比例及供人工对照的译文。样本覆盖人名地名、否定、口语、时间和数字。执行时不走站内缓存和重试；只测 MyMemory 可加 `baseline`。如需单独测试按量计费的 Spark-X2.5，显式传入 `paid`。
