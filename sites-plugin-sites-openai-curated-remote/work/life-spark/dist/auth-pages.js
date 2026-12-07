@@ -7,6 +7,9 @@
   const formatDate=value=>value?new Intl.DateTimeFormat('zh-CN',{dateStyle:'medium',timeStyle:'short'}).format(new Date(value)):'—';
 
   async function initAuth(){
+    const next=new URLSearchParams(location.search).get('next')==='voice'?'voice.html':'account.html';
+    const returnLink=$('#signedIn a');
+    if(returnLink&&next==='voice.html'){returnLink.href=next;returnLink.textContent='返回旁译听见'}
     if(!auth.configured()){setStatus('登录服务尚未完成数据库配置，游客浏览不受影响。','warning');$('#authForm').hidden=true;return}
     try{
       const session=await auth.getSession();
@@ -24,7 +27,7 @@
       const button=$('#otpSubmit');const email=sessionStorage.getItem('russianLoginEmail')||$('#authEmail').value.trim();const token=$('#authCode').value.replace(/\D/g,'');
       if(!email||token.length<6||token.length>8){setStatus('请输入邮件中的完整验证码。','warning');return}
       button.disabled=true;setStatus('正在验证…');
-      try{await auth.verifyEmailOtp(email,token);sessionStorage.removeItem('russianLoginEmail');setStatus('验证成功，正在进入账户…','success');location.href='account.html'}catch(error){setStatus(auth.friendlyError(error),'error')}finally{button.disabled=false}
+      try{await auth.verifyEmailOtp(email,token);sessionStorage.removeItem('russianLoginEmail');setStatus('验证成功，正在进入账户…','success');location.href=next}catch(error){setStatus(auth.friendlyError(error),'error')}finally{button.disabled=false}
     });
     $('#changeEmail').addEventListener('click',()=>{$('#otpForm').hidden=true;$('#authForm').hidden=false;$('#authCode').value='';setStatus('可以重新输入邮箱。');$('#authEmail').focus()});
   }

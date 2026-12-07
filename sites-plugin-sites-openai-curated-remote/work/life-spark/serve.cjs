@@ -6,6 +6,17 @@ const localKey=process.env.VOICE_LOCAL_SUPABASE_PUBLISHABLE_KEY;
 if(localKey&&!/^sb_publishable_[a-zA-Z0-9_-]+$/.test(localKey)){
   throw new Error('VOICE_LOCAL_SUPABASE_PUBLISHABLE_KEY must be a local publishable key');
 }
+const {runInNewContext}=require('node:vm');
+const {createVoiceApi}=require('./voice-access.cjs');
+const publicAuth={};
+runInNewContext(fs.readFileSync(path.join(root,'auth-config.js'),'utf8'),{window:publicAuth});
+const voiceApi=createVoiceApi({
+  stateDir:process.env.VOICE_STATE_DIR||path.join(__dirname,'.voice-local'),
+  authUrl:localKey?'http://127.0.0.1:54321':publicAuth.RUSSIAN_AUTH_CONFIG.url,
+  publishableKey:localKey||publicAuth.RUSSIAN_AUTH_CONFIG.publishableKey,
+  trialSeconds:Number(process.env.VOICE_TRIAL_SECONDS||7200),
+  trustedProxyHops:Number(process.env.VOICE_TRUST_PROXY_HOPS||0),
+});
 function proxyLocalSupabase(req,res){
   const headers={...req.headers,host:'127.0.0.1:54321'};
   delete headers.cookie;
@@ -28,6 +39,9 @@ function proxyLocalSupabase(req,res){
 }
 http.createServer((req,res)=>{
   const requestPath=req.url.split('?')[0];
+  const voiceRoute=/^\/api\/voice\/(status|trial|translate)$/.exec(requestPath);
+  if(voiceRoute)return voiceApi(req,res,voiceRoute[1]);
+
   if(localKey&&requestPath==='/auth-config.js'){
     res.writeHead(200,{'content-type':types['.js'],'cache-control':'no-store'});
     res.end(`window.RUSSIAN_AUTH_CONFIG=Object.freeze({

@@ -44,3 +44,6 @@
 .voice-translation { font-size: var(--caption-size); min-height: 1.5em; }
 .voice-latency { font-size: .8rem; font-variant-numeric: tabular-nums; margin: .75rem 0 0; }
 #voice-start { min-height: 44px; }
+.voice-controls { flex-wrap: wrap; }
+#voice-trial-time { font-variant-numeric: tabular-nums; margin: .75rem 0 0; }
+#voice-start[hidden], #voice-trial[hidden], #voice-login[hidden], #voice-trial-time[hidden] { display: none; }

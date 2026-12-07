@@ -1,47 +1,23 @@
-# 旁译听见本地验证
+# 旁译听见本地预览
 
-在 `work/life-spark` 运行 `node serve.cjs 3000`，打开 `http://localhost:3000/voice.html` 可检查界面。首页「旁译输入法」旁也有入口。默认预览使用站点原有登录配置。要测试新版识别与翻译，使用下面的本地后端。
-
-## 配置独立的本地后端
-
-需要 Docker、Node.js 和 Supabase CLI。从 `work/life-spark` 运行：
+在 `work/life-spark` 用 Node.js 24 及以上运行：
 
 ```sh
-npx supabase init
-npx supabase start
-npx supabase status
+node serve.cjs 3000
 ```
 
-`init` 生成的本地配置无需提交。如果本地邮件使用确认链接，在 `supabase/config.toml` 的 `[auth]` 中将测试站点地址设为 `site_url`，并将测试站点的 `/auth.html` 加进 `additional_redirect_urls`。通过 `supabase status` 给出的本地邮件收件箱获取测试验证码。
+Cloud 或其他需要通过系统代理访问 MyMemory 的环境，启动命令用 `node --use-env-proxy serve.cjs 3000`。电脑打开 `http://localhost:3000/voice.html`。手机打开对应的 HTTPS Cloud 预览；如果内置预览浏览器不提供语音识别，从分享菜单用 Safari 打开。页面的「游客试用 2 小时」可以直接开通，也可以用俄语星球现有的邮件验证码登录。登录页面会打开新标签，原标签页的字幕可继续保留。
 
-将下面的变量填入仓库外的环境文件，例如 `/tmp/pangyi-listen.env`。这些值只给 Edge Function：
+浏览器用 Web Speech API 识别俄语，定稿文本经同源服务转发给 MyMemory。游客和翻译无需付费密钥，免费翻译额度由 MyMemory 提供。登录沿用网站现有的 Supabase；如需独立测试登录，可设置 `VOICE_LOCAL_SUPABASE_PUBLISHABLE_KEY` 指向在 `127.0.0.1:54321` 运行的本地 Supabase 公钥。
 
-| 变量 | 用途 |
-| --- | --- |
-| `AZURE_SPEECH_KEY` | Azure Speech 资源密钥 |
-| `AZURE_SPEECH_REGION` | 同一资源的区域标识，例如 `eastasia` |
-| `AI_PROVIDER` | `openai` 或 `deepseek` |
-| `OPENAI_API_KEY` | 选 OpenAI 时必填 |
-| `OPENAI_CAPTION_MODEL` | 可选，默认为 `gpt-4.1-mini` |
-| `DEEPSEEK_API_KEY` | 选 DeepSeek 时必填 |
-| `DEEPSEEK_MODEL` | 可选，沿用 AI 助理的模型配置 |
+服务端生成签名密钥，默认保存在本地忽略目录 `.voice-local/`（可用 `VOICE_STATE_DIR` 指定持久化路径）。该目录只保存签名密钥和按 UTC 日期统计的游客开通次数，IP 以带密钥的哈希记账。签名 Cookie 内的试用有效期为两小时；到期后 Cookie 会暂留作结束标记。录音和字幕不写入磁盘，翻译缓存只在进程内保留 5 分钟。
 
-启动函数与网页，各用一个终端：
+翻译每个 IP 滚动一分钟最多 20 次，命中缓存也计一次。同一 IP 每个 UTC 自然日最多开通 3 次。直接运行时使用连接地址。部署在明确受信任的反向代理后，只有在代理会覆盖或追加转发地址且服务不能被绕过直接访问时，才设置 `VOICE_TRUST_PROXY_HOPS` 为可信代理数量；否则仍以连接地址计数，代理后的访问者可能共享额度。
+
+## 一分钟到期验证
 
 ```sh
-npx supabase functions serve russian-agent --env-file /tmp/pangyi-listen.env
+VOICE_TRIAL_SECONDS=60 VOICE_STATE_DIR="$(mktemp -d)" node serve.cjs 3010
 ```
 
-```sh
-VOICE_LOCAL_SUPABASE_PUBLISHABLE_KEY=本地的_sb_publishable_公钥 node serve.cjs 3000
-```
-
-网页服务器只通过同源代理转发本地测试登录和 `russian-agent`。浏览器拿到的是本地 Supabase 公钥和有时效的 Azure 识别令牌。Azure 密钥和 LLM 密钥留在 Edge Function。使用新版 Supabase CLI 输出的 `Publishable` 公钥。
-
-## 真机与录音对比
-
-iPhone 上用 Safari 打开此本地服务的 HTTPS 预览，然后用本地邮箱验证码登录。点击开始，允许麦克风权限。用同一部手机、同一段俄语录音、同样的音量和麦克风距离分别在旁译听见和讯飞听见播放测试。
-
-记录开口到第一个俄语临时结果的时间、俄语定稿到中文显示的时间、定稿后的文字改动次数、俄语错漏词数，以及中文里人名、数字、否定和语义的错漏。建议用屏幕录像核对开口帧和出字帧。页面的首字计时从浏览器收到 Azure 语音活动通知开始，属于近似值。翻译计时从浏览器收到当前段的俄语定稿开始。页面显示最新一段的两个读数，测试目标分别为 1 秒和 1.5 秒。
-
-另测一次拒绝权限、一次录音中断网和重试，以及说完立即点停止。验证字号切换、长字幕自动滚动和最终俄语原文保持稳定。
+使用独立浏览器会话开通游客试用并开始收音。刷新或关闭再打开后，倒计时继续。到 0 时等待服务端返回到期状态，确认收音停止、字幕保留、登录入口出现。再登录并确认可继续。默认预览使用 7200 秒；测试和默认预览使用不同的端口及签名状态目录。
