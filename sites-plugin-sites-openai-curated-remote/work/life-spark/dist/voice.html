@@ -8,10 +8,10 @@
 <script>try{document.documentElement.dataset.mode=localStorage.getItem('sparkMode')||'light'}catch(e){}</script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css?v=52">
-<link rel="stylesheet" href="voice.css?v=3">
+<link rel="stylesheet" href="voice.css?v=4">
 <script defer src="auth-config.js?v=2"></script>
 <script defer src="auth-client.js?v=3"></script>
-<script defer src="voice.js?v=3"></script>
+<script defer src="voice.js?v=4"></script>
 </head>
 <body>
 <div class="window">
@@ -38,9 +38,13 @@
       <ol id="voice-segments"></ol>
       <p id="voice-interim" lang="ru" hidden></p>
     </div>
-    <p class="voice-latency">首字 <output id="voice-first" title="浏览器收到语音活动通知至显示首个俄语临时结果">—</output> · 翻译 <output id="voice-translation" title="收到俄语定稿至显示中文译文">—</output></p>
+    <div class="voice-latency">
+      <span title="浏览器检测到语音开始至首次显示临时俄语">首字 <output id="voice-first">—</output></span>
+      <span title="俄语定稿至收到中文译文，提前完成记为 0 ms">翻译 <output id="voice-translation">—</output></span>
+      <small>近 5 次平均　首字 <output id="voice-first-average">—</output> · 翻译 <output id="voice-translation-average">—</output></small>
+    </div>
   </section>
-  <p class="voice-privacy">语音由浏览器语音服务识别，定稿文本交给 MyMemory 翻译。本站不会持久保存录音或字幕。</p>
+  <p class="voice-privacy">语音由浏览器语音服务识别，稳定的临时文本及定稿文本会交给 MyMemory 翻译。本站不会持久保存录音或字幕。</p>
 </main>
 </div>
 </body>

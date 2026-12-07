@@ -41,9 +41,16 @@
 .voice-results-head input { width: clamp(4rem, 24vw, 8rem); min-height: 36px; accent-color: var(--accent); }
 #voice-scroll { --caption-size: 22px; min-height: 10rem; max-height: 52vh; overflow-y: auto; overscroll-behavior: contain; }
 .voice-results li [lang="ru"], #voice-interim { font-size: calc(var(--caption-size) * .75); opacity: .7; }
-.voice-translation { font-size: var(--caption-size); min-height: 1.5em; }
-.voice-latency { font-size: .8rem; font-variant-numeric: tabular-nums; margin: .75rem 0 0; }
+.voice-translation {
+  font-size: var(--caption-size);
+  line-height: 1.35;
+  block-size: 4.05em;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+.voice-latency { display: flex; flex-wrap: wrap; gap: .15rem 1rem; font-size: .8rem; font-variant-numeric: tabular-nums; margin: .75rem 0 0; }
 #voice-start { min-height: 44px; }
 .voice-controls { flex-wrap: wrap; }
 #voice-trial-time { font-variant-numeric: tabular-nums; margin: .75rem 0 0; }
 #voice-start[hidden], #voice-trial[hidden], #voice-login[hidden], #voice-trial-time[hidden] { display: none; }
+.voice-latency small { flex: 1 0 100%; }

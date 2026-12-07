@@ -120,11 +120,12 @@ function createVoiceApi({ stateDir, authUrl, publishableKey, trialSeconds = 7200
         }
       }
       if (current) parts.push(current);
-      const replies = [];
-      for (const part of parts) {
+      // Node fetch pools HTTPS connections. All parts share a deadline and connection pool.
+      const signal = AbortSignal.timeout(1800);
+      const replies = await Promise.all(parts.map(async part => {
         const query = new URLSearchParams({ q: part, langpair: 'ru|zh-CN' });
         const response = await fetch(`https://api.mymemory.translated.net/get?${query}`, {
-          signal: AbortSignal.timeout(5000),
+          signal,
         });
         if (!response.ok) throw new Error('MyMemory HTTP error');
         const result = await response.json();
@@ -134,8 +135,8 @@ function createVoiceApi({ stateDir, authUrl, publishableKey, trialSeconds = 7200
         }
         const reply = result.responseData?.translatedText?.trim();
         if (Number(result.responseStatus) !== 200 || !reply) throw new Error('Invalid MyMemory response');
-        replies.push(reply);
-      }
+        return reply;
+      }));
       const reply = replies.join(' ');
       if (translations.size >= 256) translations.delete(translations.keys().next().value);
       translations.set(hash, { reply, expiresAt: Date.now() + cacheTtlMs });
