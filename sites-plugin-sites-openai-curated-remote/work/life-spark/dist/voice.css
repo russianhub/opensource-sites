@@ -32,6 +32,15 @@
 .voice-results ol { margin: 0; padding: 0; list-style: none; }
 .voice-results li { padding: .85rem 0; border-top: 1px solid var(--line); }
 .voice-results li p { margin: .35rem 0; }
-.voice-translation { font-size: 1.25rem; font-weight: 650; }
+.voice-translation { font-weight: 650; }
 #voice-interim { color: var(--ink); opacity: .7; margin-top: 1rem; }
 .voice-privacy { font-size: .85rem; margin-top: 1rem; }
+.voice-results-head { display: flex; justify-content: space-between; align-items: center; gap: .75rem; }
+.voice-results-head h2 { margin: 0; }
+.voice-results-head label { display: flex; align-items: center; gap: .4rem; white-space: nowrap; }
+.voice-results-head input { width: clamp(4rem, 24vw, 8rem); min-height: 36px; accent-color: var(--accent); }
+#voice-scroll { --caption-size: 22px; min-height: 10rem; max-height: 52vh; overflow-y: auto; overscroll-behavior: contain; }
+.voice-results li [lang="ru"], #voice-interim { font-size: calc(var(--caption-size) * .75); opacity: .7; }
+.voice-translation { font-size: var(--caption-size); min-height: 1.5em; }
+.voice-latency { font-size: .8rem; font-variant-numeric: tabular-nums; margin: .75rem 0 0; }
+#voice-start { min-height: 44px; }

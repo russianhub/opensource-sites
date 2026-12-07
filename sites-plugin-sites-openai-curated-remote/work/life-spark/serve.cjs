@@ -2,11 +2,53 @@ const http=require('http'),fs=require('fs'),path=require('path');
 const root=path.join(__dirname,'dist');
 const types={'.html':'text/html;charset=utf-8','.css':'text/css;charset=utf-8','.js':'text/javascript;charset=utf-8','.webp':'image/webp','.jpg':'image/jpeg','.jpeg':'image/jpeg','.png':'image/png','.svg':'image/svg+xml','.ico':'image/x-icon','.json':'application/json'};
 const port=Number(process.argv[2])||4173;
+const localKey=process.env.VOICE_LOCAL_SUPABASE_PUBLISHABLE_KEY;
+if(localKey&&!/^sb_publishable_[a-zA-Z0-9_-]+$/.test(localKey)){
+  throw new Error('VOICE_LOCAL_SUPABASE_PUBLISHABLE_KEY must be a local publishable key');
+}
+function proxyLocalSupabase(req,res){
+  const headers={...req.headers,host:'127.0.0.1:54321'};
+  delete headers.cookie;
+  const upstream=http.request({
+    hostname:'127.0.0.1',
+    port:54321,
+    method:req.method,
+    path:req.url.slice('/local-supabase'.length),
+    headers,
+  },response=>{
+    res.writeHead(response.statusCode,response.headers);
+    response.pipe(res);
+  });
+  upstream.on('error',()=>{
+    if(!res.headersSent)res.writeHead(502,{'content-type':'application/json'});
+    res.end(JSON.stringify({error:'Local Supabase unavailable'}));
+  });
+  res.on('close',()=>upstream.destroy());
+  req.pipe(upstream);
+}
 http.createServer((req,res)=>{
-  let p=decodeURIComponent(req.url.split('?')[0]);
+  const requestPath=req.url.split('?')[0];
+  if(localKey&&requestPath==='/auth-config.js'){
+    res.writeHead(200,{'content-type':types['.js'],'cache-control':'no-store'});
+    res.end(`window.RUSSIAN_AUTH_CONFIG=Object.freeze({
+      url:location.origin+'/local-supabase',
+      publishableKey:${JSON.stringify(localKey)},
+      redirectUrl:location.origin+'/auth.html'
+    });`);
+    return;
+  }
+  if(localKey&&/^\/local-supabase\/(auth\/v1\/(settings|otp|verify|token|user|logout)|functions\/v1\/russian-agent)$/.test(requestPath)){
+    proxyLocalSupabase(req,res);
+    return;
+  }
+  let p;
+  try{p=decodeURIComponent(requestPath)}catch{
+    res.writeHead(400).end('Bad Request');
+    return;
+  }
   if(p.endsWith('/'))p+='index.html';
   const file=path.join(root,p);
-  if(!file.startsWith(root)){res.writeHead(403).end('Forbidden');return}
+  if(!file.startsWith(root+path.sep)){res.writeHead(403).end('Forbidden');return}
   fs.readFile(file,(e,d)=>{
     if(e){res.writeHead(404,{'content-type':'text/plain;charset=utf-8'}).end('404 Not Found');return}
     res.writeHead(200,{'content-type':types[path.extname(file).toLowerCase()]||'application/octet-stream','cache-control':'no-cache'});

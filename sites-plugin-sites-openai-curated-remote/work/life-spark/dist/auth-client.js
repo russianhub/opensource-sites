@@ -4,7 +4,10 @@
   const SDK_URL='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js';
   let clientPromise;
 
-  const configured=()=>/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(config.url||'')&&/^sb_publishable_/.test(config.publishableKey||'');
+  const configured=()=>(
+    /^https:\/\/[a-z0-9]+\.supabase\.co$/.test(config.url||'') ||
+    config.url===location.origin+'/local-supabase'
+  )&&/^sb_publishable_/.test(config.publishableKey||'');
   const safeJson=(key,fallback,max=100000)=>{
     try{
       const raw=localStorage.getItem(key);

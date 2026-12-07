@@ -8,10 +8,12 @@
 <script>try{document.documentElement.dataset.mode=localStorage.getItem('sparkMode')||'light'}catch(e){}</script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css?v=52">
-<link rel="stylesheet" href="voice.css?v=1">
+<link rel="stylesheet" href="voice.css?v=2">
 <script defer src="auth-config.js?v=2"></script>
-<script defer src="auth-client.js?v=2"></script>
-<script defer src="voice.js?v=1"></script>
+<script defer src="auth-client.js?v=3"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/microsoft-cognitiveservices-speech-sdk@1.46.0/distrib/browser/microsoft.cognitiveservices.speech.sdk.bundle-min.js" crossorigin="anonymous" integrity="sha384-Efxooo4sAJF/fdWzx+2k1D5EvJjcl0ZiG3K8ncsQBj2f/2Z328UZkjk4xRnsVgAQ"></script>
+<script defer src="voice-recognition.js?v=1"></script>
+<script defer src="voice.js?v=2"></script>
 </head>
 <body>
 <div class="window">
@@ -20,7 +22,6 @@
   <header class="voice-header">
     <p>俄语 <span aria-hidden="true">→</span> 简体中文</p>
     <h1>旁译听见</h1>
-    <p>请让说话人靠近麦克风，短暂停顿后会逐段显示译文。</p>
     <div class="voice-controls">
       <button id="voice-start" type="button" disabled>开始收音</button>
       <a id="voice-login" href="auth.html" hidden>登录</a>
@@ -28,12 +29,18 @@
     <p id="voice-status" role="status">正在检查浏览器与登录状态…</p>
   </header>
   <section class="voice-results" aria-labelledby="voice-heading">
-    <h2 id="voice-heading">双语字幕</h2>
-    <p id="voice-empty">开始后，俄语原文和中文译文会出现在这里。</p>
-    <ol id="voice-segments"></ol>
-    <p id="voice-interim" lang="ru" hidden></p>
+    <div class="voice-results-head">
+      <h2 id="voice-heading">双语字幕</h2>
+      <label>字号 <input id="voice-size" type="range" min="16" max="36" value="22"></label>
+    </div>
+    <div id="voice-scroll" tabindex="0" aria-label="字幕记录">
+      <p id="voice-empty">开始后，俄语原文和中文译文会出现在这里。</p>
+      <ol id="voice-segments"></ol>
+      <p id="voice-interim" lang="ru" hidden></p>
+    </div>
+    <p class="voice-latency">首字 <output id="voice-first" title="浏览器收到语音活动通知至显示首个俄语临时结果，近似值">—</output> · 翻译 <output id="voice-translation" title="收到俄语定稿至显示中文译文">—</output></p>
   </section>
-  <p class="voice-privacy">语音由浏览器语音服务识别，识别出的文本会提交给俄语星球的 AI 服务翻译。本站不会保存此页的录音或字幕。</p>
+  <p class="voice-privacy">语音会发送给 Azure Speech 识别，识别出的文本会提交给俄语星球的 AI 服务翻译。本站不会保存此页的录音或字幕。</p>
 </main>
 </div>
 </body>
