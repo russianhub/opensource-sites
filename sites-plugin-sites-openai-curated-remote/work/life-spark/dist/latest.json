@@ -1,16 +1,16 @@
 {
-  "version": "4.22.1",
+  "version": "4.22.2",
   "released": "2026-12-08",
   "notes": [
-    "旁译 v4.22.1｜新图标与精简设置窗口",
+    "旁译 v4.22.2｜任务栏图标与桌宠动画修复",
     "下载 Windows 安装包 · SHA256 校验文件",
-    "Windows 桌面程序、设置窗口和输入指示器改用新品牌图标。",
-    "窗口标题精简为「设置」，侧栏直接从导航开始。版本号可在「关于」页查看。",
-    "可用安装包覆盖升级。如果任务栏输入指示器仍显示旧图标，请注销 Windows 后重新登录，再用 Win + 空格切换到旁译。"
+    "Windows 安装器为旁译输入指示器注册新的图标路径，并通知系统刷新。覆盖安装后若仍显示旧图标，请注销 Windows 再登录。",
+    "桌宠在输入第三个字母附近伸脖子时，采用单一抗锯齿轮廓，减少模糊和重影。",
+    "建议所有旧版用户覆盖升级。已开启自动检查更新的用户将在后续登录检查时收到通知，也可在设置的「账号与更新」手动检查。"
   ],
-  "url": "https://github.com/russianhub/pangyi/releases/download/v4.22.1/pangyi-v4.22.1.exe",
+  "url": "https://github.com/russianhub/pangyi/releases/download/v4.22.2/pangyi-v4.22.2.exe",
   "mirrors": [],
-  "sha256": "fc1fe6a8365cfbfaf4eb18243be3d31fcf635f4cd3335423d0066feffd87e247",
-  "size": 214536192,
-  "sig": "I66DBkHuuT9dMHHXc0ZZefEyvF5Xd6yDUsYKNAo9rH+MV6gxjyF7eqggtfmznUmpRz6FA6esd9I5TCM5r6vUCg=="
+  "sha256": "d73c85b67f54b43704fdef8d145d245ae96ad8249fdb605299b582a7b254ad61",
+  "size": 214484992,
+  "sig": "Sooe8qQgc2vxa44As3rqMOCzUXWJDicUG1cWulMZlXQkDZcvLyy2drkk9sdLTN3YMB6n3XwroBumSZbSlc5gAA=="
 }
