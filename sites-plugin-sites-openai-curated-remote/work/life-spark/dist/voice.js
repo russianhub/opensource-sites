@@ -262,8 +262,28 @@ function clearDraftTimers(draft) {
   clearTimeout(draft.idleTimer);
 }
 
+function alignDraftBoundary(draft, tokens) {
+  const anchor = draft.boundary;
+  if (!anchor?.length) return;
+  const matchesAt = end => anchor.every((word, index) =>
+    word === comparable(tokens[end - anchor.length + index] || ''));
+  if (matchesAt(draft.consumed)) return;
+
+  const candidates = [];
+  for (let end = Math.max(anchor.length, draft.consumed - 4);
+    end <= Math.min(tokens.length, draft.consumed + 4); end += 1) {
+    if (matchesAt(end)) candidates.push(end);
+  }
+  if (candidates.length === 1) [draft.consumed] = candidates;
+}
+
 function commitDraft(draft, tokens, count) {
-  const source = deduplicate(tokens.slice(0, count));
+  const committed = tokens.slice(0, count);
+  const source = deduplicate(committed);
+  if (count > 0) {
+    const boundary = [...(draft.boundary || []), ...committed.map(comparable)].slice(-2);
+    draft.boundary = boundary.length === 2 && boundary.every(Boolean) ? boundary : null;
+  }
   if (draft.job?.text !== source) draft.job?.controller.abort();
   if (source) addSegment(source, draft.job);
   draft.job = null;
@@ -277,6 +297,7 @@ function renderDrafts(run) {
 function handleResult(run, index, result) {
   const draft = run.drafts.get(index) || { consumed: 0, text: '' };
   const raw = words(result[0]?.transcript || '');
+  alignDraftBoundary(draft, raw);
   let tokens = raw.slice(draft.consumed);
   if (result.isFinal) {
     clearDraftTimers(draft);
