@@ -21,6 +21,8 @@ const supported = () => window.isSecureContext && Boolean(quietCapture
   : SpeechRecognition);
 
 let active;
+let reconnectTimer;
+let resumeWhenOnline = false;
 let accessState;
 let trialEndsAt;
 let trialCheck;
@@ -97,7 +99,7 @@ function applyAccess(result, receivedAt) {
   trialButton.disabled = !supported();
   startButton.hidden = !permitted;
   startButton.disabled = !supported();
-  if (!permitted && active) stopRecognition(true);
+  if (!permitted) stopRecognition(true);
   if (result.state === 'expired') setStatus('试用已结束，请登录继续使用。');
   else if (!supported()) setStatus('此浏览器无法识别语音。请用支持语音识别的浏览器打开，例如 iPhone 上的 Safari。');
   else if (result.state === 'guest') setStatus('可免费试用 2 小时，也可以登录使用。');
@@ -354,8 +356,15 @@ function finishRecognition(run, message, retry = false) {
 }
 
 function stopRecognition(immediately = false) {
+  const waiting = reconnectTimer !== undefined || resumeWhenOnline;
+  clearTimeout(reconnectTimer);
+  reconnectTimer = undefined;
+  resumeWhenOnline = false;
   const run = active;
-  if (!run) return;
+  if (!run) {
+    if (waiting) startButton.textContent = '开始收音';
+    return;
+  }
   if (immediately) {
     finishRecognition(run);
     run.recognizer.abort();
@@ -369,11 +378,25 @@ function stopRecognition(immediately = false) {
   run.recognizer.stop();
 }
 
-function beginRecognition() {
+function reconnectRecognition() {
+  setStatus('识别连接中断，正在重连…');
+  startButton.textContent = '取消重连';
+  reconnectTimer = setTimeout(() => {
+    reconnectTimer = undefined;
+    if (allowed() && navigator.onLine && !document.hidden) {
+      beginRecognition(true);
+    } else {
+      startButton.textContent = '重试收音';
+      setStatus('识别已暂停，请重新开始。');
+    }
+  }, 750);
+}
+
+function beginRecognition(usedRecovery = false) {
   const recognizer = quietCapture
     ? window.createQuietVoiceCapture(signal => request('speech-token', {}, signal))
     : new SpeechRecognition();
-  const run = { recognizer, drafts: new Map() };
+  const run = { recognizer, usedRecovery, drafts: new Map() };
   active = run;
   recognizer.lang = 'ru-RU';
   recognizer.continuous = true;
@@ -419,12 +442,20 @@ function beginRecognition() {
     }
   };
   recognizer.onerror = ({ error }) => {
+    if (active !== run) return;
+    if (error === 'network' && !run.stopTimer && !run.usedRecovery &&
+        navigator.onLine && allowed() && !document.hidden) {
+      finishRecognition(run);
+      recognizer.abort();
+      reconnectRecognition();
+      return;
+    }
     const messages = {
       'not-allowed': '麦克风权限被拒绝，请在浏览器设置中允许后重试。',
       'service-not-allowed': '浏览器的语音识别服务不可用，请用 Safari 或 Chrome 打开。',
       'audio-capture': '找不到可用的麦克风。',
       'no-speech': '没有听到清楚的语音，请靠近麦克风后重试。',
-      network: '语音识别连接中断，请联网后重试。',
+      network: '语音识别服务连接不稳定，请重试收音。',
     };
     finishRecognition(run, messages[error] || '收音中断，请重试。', true);
   };
@@ -435,7 +466,7 @@ function beginRecognition() {
     }
     const resume = !quietCapture && !run.stopTimer && run.receivedResult && allowed() && !document.hidden;
     finishRecognition(run, '收音已结束，可以再次开始。');
-    if (resume) beginRecognition();
+    if (resume) beginRecognition(run.usedRecovery);
   };
   try {
     recognizer.start();
@@ -445,16 +476,28 @@ function beginRecognition() {
 }
 
 startButton.addEventListener('click', () => {
-  if (active) stopRecognition();
+  if (reconnectTimer !== undefined || resumeWhenOnline) {
+    stopRecognition();
+    setStatus('收音已停止。');
+  } else if (active) stopRecognition();
   else if (allowed()) beginRecognition();
   else refreshAccess();
 });
 
 window.addEventListener('offline', () => {
+  const resume = Boolean((active && !active.stopTimer) || reconnectTimer !== undefined);
   stopRecognition(true);
-  setStatus('网络已断开，请联网后重试。');
+  resumeWhenOnline = resume;
+  if (resume) startButton.textContent = '取消重连';
+  setStatus(resume ? '网络已断开，恢复后会尝试重连。' : '网络已断开，请检查网络。');
 });
-window.addEventListener('online', () => refreshAccess());
+window.addEventListener('online', async () => {
+  await refreshAccess(true);
+  if (!resumeWhenOnline) return;
+  resumeWhenOnline = false;
+  if (allowed() && !startButton.disabled && !document.hidden) reconnectRecognition();
+  else startButton.textContent = '重试收音';
+});
 window.addEventListener('storage', event => {
   if (event.key?.endsWith('-auth-token')) refreshAccess();
 });

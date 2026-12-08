@@ -44,7 +44,7 @@
 .voice-translation {
   font-size: var(--caption-size);
   line-height: 1.35;
-  block-size: 4.05em;
+  block-size: 2.7em;
   overflow-y: auto;
   scrollbar-gutter: stable;
 }
