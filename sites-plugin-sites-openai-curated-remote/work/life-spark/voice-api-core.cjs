@@ -77,7 +77,9 @@ function createVoiceHandler({
         const response = await fetch(`https://api.mymemory.translated.net/get?${query}`, {
           signal,
         });
-        if (!response.ok) throw new Error('MyMemory HTTP error');
+        if (!response.ok) {
+          throw Object.assign(new Error('MyMemory HTTP error'), { failure: `provider-http-${response.status}` });
+        }
         const result = await response.json();
         if (Number(result.responseStatus) === 429 || Number(result.quotaFinished) === 1 ||
             (Number(response.headers.get('retry-after')) > 0 && result.responseDetails)) {
@@ -150,10 +152,22 @@ function createVoiceHandler({
       }
       const text = typeof parsed?.text === 'string' ? parsed.text.trim() : '';
       if (!text || Buffer.byteLength(text) > 2500) return respond(400, { error: '俄语字幕为空或过长。' });
-      if (!await allowTranslation(sign(`ip:${clientIp(req)}`))) {
-        return respond(429, { error: '当前网络每分钟最多翻译 20 次，请稍后重试。' });
+      let permitted;
+      try {
+        permitted = await allowTranslation(sign(`ip:${clientIp(req)}`));
+      } catch {
+        return respond(502, { error: '翻译服务暂不可用，请稍后重试。' }, { 'x-voice-failure': 'rate-store' });
       }
-      const reply = await translate(text);
+      if (!permitted) return respond(429, { error: '当前网络每分钟最多翻译 20 次，请稍后重试。' });
+      let reply;
+      try {
+        reply = await translate(text);
+      } catch (error) {
+        const failure = error.failure || (error.name === 'TimeoutError' ? 'provider-timeout' : 'provider-request');
+        return respond(error.status || 502, {
+          error: error.publicMessage || '翻译服务暂不可用，请稍后重试。',
+        }, { 'x-voice-failure': failure });
+      }
       if (access(req, signedIn).state === 'expired') return respond(401, access(req, false));
       return respond(200, { reply });
     } catch (error) {
