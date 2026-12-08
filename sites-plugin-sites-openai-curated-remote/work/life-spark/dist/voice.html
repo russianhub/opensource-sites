@@ -11,7 +11,8 @@
 <link rel="stylesheet" href="voice.css?v=4">
 <script defer src="auth-config.js?v=2"></script>
 <script defer src="auth-client.js?v=3"></script>
-<script defer src="voice.js?v=4"></script>
+<script defer src="voice-capture.js?v=1"></script>
+<script defer src="voice.js?v=5"></script>
 </head>
 <body>
 <div class="window">
@@ -44,7 +45,7 @@
       <small>近 5 次平均　首字 <output id="voice-first-average">—</output> · 翻译 <output id="voice-translation-average">—</output></small>
     </div>
   </section>
-  <p class="voice-privacy">语音由浏览器语音服务识别，稳定的临时文本及定稿文本会交给 MyMemory 翻译。本站不会持久保存录音或字幕。</p>
+  <p class="voice-privacy"><span id="voice-recognition-provider">语音由浏览器语音服务识别</span>，稳定的临时文本及定稿文本会交给 MyMemory 翻译。本站不会持久保存录音或字幕。</p>
 </main>
 </div>
 </body>

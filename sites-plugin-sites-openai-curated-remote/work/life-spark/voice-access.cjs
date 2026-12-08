@@ -8,11 +8,13 @@ const cookieName = 'pangyi_trial';
 const dayMs = 86400000;
 const cacheTtlMs = 5 * 60000;
 
-function createVoiceApi({ stateDir, authUrl, publishableKey, trialSeconds = 7200, trustedProxyHops = 0 }) {
+function createVoiceApi({ stateDir, authUrl, publishableKey, speechKey, speechRegion, trialSeconds = 7200, trustedProxyHops = 0 }) {
   if (!Number.isSafeInteger(trialSeconds) || trialSeconds < 1 || trialSeconds > 7200 ||
       !Number.isSafeInteger(trustedProxyHops) || trustedProxyHops < 0) {
     throw new Error('Invalid voice trial or proxy settings');
   }
+  const quietCapture = Boolean(speechKey && /^[a-z0-9]+$/.test(speechRegion || ''));
+  if ((speechKey || speechRegion) && !quietCapture) throw new Error('Both Azure Speech settings are required');
   mkdirSync(stateDir, { recursive: true, mode: 0o700 });
   const keyPath = join(stateDir, 'trial-signing.key');
   try {
@@ -173,7 +175,7 @@ function createVoiceApi({ stateDir, authUrl, publishableKey, trialSeconds = 7200
 
       const signedIn = await isSignedIn(req);
       const current = access(req, signedIn);
-      if (route === 'status') return respond(200, current);
+      if (route === 'status') return respond(200, { ...current, quietCapture });
       if (route === 'trial') {
         if (current.state !== 'guest') return respond(200, current);
         const day = Math.floor(current.serverNow / dayMs);
@@ -190,6 +192,17 @@ function createVoiceApi({ stateDir, authUrl, publishableKey, trialSeconds = 7200
       }
       if (current.state !== 'trial' && current.state !== 'member') {
         return respond(401, current);
+      }
+      if (route === 'speech-token') {
+        if (!quietCapture) return respond(503, { error: '独立收音尚未配置。' });
+        if (!allowTranslation(clientIp(req))) return respond(429, { error: '请求过于频繁，请稍后重试。' });
+        const response = await fetch(`https://${speechRegion}.api.cognitive.microsoft.com/sts/v1.0/issueToken`, {
+          method: 'POST',
+          headers: { 'Ocp-Apim-Subscription-Key': speechKey },
+          signal: AbortSignal.timeout(6000),
+        });
+        if (!response.ok) return respond(502, { error: '暂时无法连接语音识别服务。' });
+        return respond(200, { region: speechRegion, token: await response.text() });
       }
       const text = typeof parsed?.text === 'string' ? parsed.text.trim() : '';
       if (!text || Buffer.byteLength(text) > 2500) return respond(400, { error: '俄语字幕为空或过长。' });

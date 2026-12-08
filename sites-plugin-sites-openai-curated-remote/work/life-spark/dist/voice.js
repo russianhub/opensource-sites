@@ -15,7 +15,10 @@ const firstLatency = $('#voice-first');
 const translationLatency = $('#voice-translation');
 const size = $('#voice-size');
 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-const supported = Boolean(window.isSecureContext && SpeechRecognition);
+let quietCapture = false;
+const supported = () => window.isSecureContext && Boolean(quietCapture
+  ? navigator.mediaDevices?.getUserMedia
+  : SpeechRecognition);
 
 let active;
 let accessState;
@@ -74,6 +77,10 @@ function updateClock() {
 
 function applyAccess(result, receivedAt) {
   const prior = accessState;
+  if (typeof result.quietCapture === 'boolean') quietCapture = result.quietCapture;
+  $('#voice-recognition-provider').textContent = quietCapture
+    ? '麦克风音频交由 Azure Speech 实时识别'
+    : '语音由浏览器语音服务识别';
   accessState = result.state;
   const permitted = allowed();
   clearTimeout(trialCheck);
@@ -87,12 +94,12 @@ function applyAccess(result, receivedAt) {
   }
   loginLink.hidden = result.state === 'member';
   trialButton.hidden = result.state !== 'guest';
-  trialButton.disabled = !supported;
+  trialButton.disabled = !supported();
   startButton.hidden = !permitted;
-  startButton.disabled = !supported;
+  startButton.disabled = !supported();
   if (!permitted && active) stopRecognition(true);
   if (result.state === 'expired') setStatus('试用已结束，请登录继续使用。');
-  else if (!supported) setStatus('此浏览器无法识别语音。请用支持语音识别的浏览器打开，例如 iPhone 上的 Safari。');
+  else if (!supported()) setStatus('此浏览器无法识别语音。请用支持语音识别的浏览器打开，例如 iPhone 上的 Safari。');
   else if (result.state === 'guest') setStatus('可免费试用 2 小时，也可以登录使用。');
   else if (prior !== result.state) setStatus('可以开始收音。');
 }
@@ -122,7 +129,7 @@ trialButton.addEventListener('click', async () => {
   } catch (error) {
     if (sequence === accessSequence) {
       setStatus(error.message);
-      trialButton.disabled = !supported;
+      trialButton.disabled = !supported();
     }
   }
 });
@@ -342,7 +349,9 @@ function stopRecognition(immediately = false) {
 }
 
 function beginRecognition() {
-  const recognizer = new SpeechRecognition();
+  const recognizer = quietCapture
+    ? window.createQuietVoiceCapture(signal => request('speech-token', {}, signal))
+    : new SpeechRecognition();
   const run = { recognizer, drafts: new Map() };
   active = run;
   recognizer.lang = 'ru-RU';
@@ -403,7 +412,7 @@ function beginRecognition() {
     for (const draft of run.drafts.values()) {
       if (draft.tokens?.length) commitDraft(draft, draft.tokens, draft.tokens.length);
     }
-    const resume = !run.stopTimer && run.receivedResult && allowed() && !document.hidden;
+    const resume = !quietCapture && !run.stopTimer && run.receivedResult && allowed() && !document.hidden;
     finishRecognition(run, '收音已结束，可以再次开始。');
     if (resume) beginRecognition();
   };

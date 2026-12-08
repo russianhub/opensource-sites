@@ -39,3 +39,9 @@ node --use-env-proxy benchmark-voice-translation.cjs
 ```
 
 脚本用 8 条俄语样本在同一环境内比较 MyMemory 和 Spark-X2.5-1.7B，输出整句延迟、成功率、P95、800 ms 内完成的比例及供人工对照的译文。样本覆盖人名地名、否定、口语、时间和数字。执行时不走站内缓存和重试；只测 MyMemory 可加 `baseline`。如需单独测试按量计费的 Spark-X2.5，显式传入 `paid`。
+
+### 独立麦克风采集预览
+
+同时给 Node 服务设置 `AZURE_SPEECH_KEY` 和 `AZURE_SPEECH_REGION`，再重启本地预览即可启用。Azure 长期密钥只在服务端，符合访问条件的会话获得短时识别令牌。浏览器直接采集麦克风并交给 Azure Speech，不启动 Web Speech 识别或播放声音。翻译仍由 MyMemory 提供。未配置时预览使用浏览器语音识别。
+
+用 iPhone Safari 打开 HTTPS 预览，保持手机静音，点击「开始收音」，确认有俄语和中文字幕，并检查启动、停止是否有系统提示音。Azure Speech 所需资源和可用额度由你的 Azure 账户提供。
