@@ -1,17 +1,16 @@
 {
-  "version": "4.22.0",
-  "released": "2026-12-02",
+  "version": "4.22.1",
+  "released": "2026-12-08",
   "notes": [
-    "旁译 v4.22.0｜Windows 乌龟桌宠",
-    "正式版发布页提供 Windows 安装包和 SHA256 校验文件。",
-    "在「旁译设置 → 输入 → 桌宠」勾选「显示桌宠」。桌宠默认关闭。",
-    "中文输入时，乌龟会随未上屏拼音的长度伸缩脖子。上屏、清空或取消组合后收回。动画修复了伸长过程中脖子下缘闪动的问题。",
-    "可拖动乌龟到喜欢的位置，旁译会保存开关和位置。透明区域可穿透，拖动设计为保留原输入窗口的焦点。",
-    "运行安装包可覆盖升级。如果某个程序仍加载着旧版旁译，关闭并重新打开该程序。"
+    "旁译 v4.22.1｜新图标与精简设置窗口",
+    "下载 Windows 安装包 · SHA256 校验文件",
+    "Windows 桌面程序、设置窗口和输入指示器改用新品牌图标。",
+    "窗口标题精简为「设置」，侧栏直接从导航开始。版本号可在「关于」页查看。",
+    "可用安装包覆盖升级。如果任务栏输入指示器仍显示旧图标，请注销 Windows 后重新登录，再用 Win + 空格切换到旁译。"
   ],
-  "url": "https://github.com/russianhub/pangyi/releases/download/v4.22.0/pangyi-v4.22.0.exe",
+  "url": "https://github.com/russianhub/pangyi/releases/download/v4.22.1/pangyi-v4.22.1.exe",
   "mirrors": [],
-  "sha256": "57df90001bc8b7eea0d0c46ca8c8b95ea0cbb4b3811891890b059539f23e2738",
-  "size": 214649856,
-  "sig": "w12YZi2jfnTh5IuPQEThq05lhFTXHyZaSIPeGlSLGruEaNnjtm24+FquWWcCbQp5OPldcHBVF+auFx/SWnmcCQ=="
+  "sha256": "fc1fe6a8365cfbfaf4eb18243be3d31fcf635f4cd3335423d0066feffd87e247",
+  "size": 214536192,
+  "sig": "I66DBkHuuT9dMHHXc0ZZefEyvF5Xd6yDUsYKNAo9rH+MV6gxjyF7eqggtfmznUmpRz6FA6esd9I5TCM5r6vUCg=="
 }
