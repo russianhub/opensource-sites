@@ -1,16 +1,16 @@
 {
-  "version": "4.22.2",
+  "version": "4.22.3",
   "released": "2026-12-08",
   "notes": [
-    "旁译 v4.22.2｜任务栏图标与桌宠动画修复",
+    "旁译 v4.22.3｜修复检查更新",
     "下载 Windows 安装包 · SHA256 校验文件",
-    "Windows 安装器为旁译输入指示器注册新的图标路径，并通知系统刷新。覆盖安装后若仍显示旧图标，请注销 Windows 再登录。",
-    "桌宠在输入第三个字母附近伸脖子时，采用单一抗锯齿轮廓，减少模糊和重影。",
-    "建议所有旧版用户覆盖升级。已开启自动检查更新的用户将在后续登录检查时收到通知，也可在设置的「账号与更新」手动检查。"
+    "修复更新程序缺少 TLS 连接器导致的 HTTPS 检查和下载失败。",
+    "Windows 构建加入官网更新清单的 HTTPS 请求和签名校验检查。",
+    "当前安装的版本如果提示缺少 TLS，请先下载这个安装包覆盖安装一次。完成后可在「设置 → 账号与更新 → 检查更新」确认。"
   ],
-  "url": "https://github.com/russianhub/pangyi/releases/download/v4.22.2/pangyi-v4.22.2.exe",
+  "url": "https://github.com/russianhub/pangyi/releases/download/v4.22.3/pangyi-v4.22.3.exe",
   "mirrors": [],
-  "sha256": "d73c85b67f54b43704fdef8d145d245ae96ad8249fdb605299b582a7b254ad61",
-  "size": 214484992,
-  "sig": "Sooe8qQgc2vxa44As3rqMOCzUXWJDicUG1cWulMZlXQkDZcvLyy2drkk9sdLTN3YMB6n3XwroBumSZbSlc5gAA=="
+  "sha256": "2027bdd3329bb7ef5cbe538ae18dfbc3ea82028a7d5b1ad2f0c774c8dbdfb4a8",
+  "size": 214516224,
+  "sig": "U1Ed8kVcB1wP4Mua4sbfSbJRusVLRuB5aqoQl2pBuGHQ4aRsJVR1Uqkyy94Arfoo+ygehVciQuLMKxpI45SYDw=="
 }
