@@ -63,6 +63,6 @@ VOICE_CLASSROOM_ASSET_DIR=/path/to/classroom-assets node --use-env-proxy serve.c
 
 `release/pangyi-classroom` 分支包含独立的 Worker 部署配置。Worker 名为 `pangyi-listen`，仅发布旁译听见和本功能的登录页。正式站仍由 GitHub Pages 发布。
 
-准备 Cloudflare D1 数据库 `pangyi-listen`。通过 GitHub 仓库的 Actions 变量设置 `CLOUDFLARE_ACCOUNT_ID`，Actions 密钥设置 `CLOUDFLARE_API_TOKEN`。令牌仅授权这个 Cloudflare 账户的 Workers Scripts 编辑和 D1 编辑。部署脚本初始化数据库并为游客试用生成独立签名密钥，应用代码及日志无需写入证书。模型由部署脚本校验并拆分为三个低于静态资源大小限制的文件，对浏览器仍提供一个完整模型地址。
+准备 Cloudflare D1 数据库 `pangyi-listen`。GitHub Actions 使用发布工作流中指定的 Cloudflare 账户。通过仓库的 Actions 密钥设置 `CLOUDFLARE_API_TOKEN`。令牌仅授权这个 Cloudflare 账户的 Workers Scripts 编辑和 D1 编辑。部署脚本初始化数据库并为游客试用生成独立签名密钥，应用代码及日志无需写入证书。模型由部署脚本校验并拆分为三个低于静态资源大小限制的文件，对浏览器仍提供一个完整模型地址。
 
 也可在本地终端通过环境变量配置同名参数，从 `work/life-spark` 执行 `bash cloudflare/deploy.sh`。Worker 地址在部署后做登录、游客试用、模型下载、真实翻译和手机收音检查，再绑定 `listen.eyuxq.com` 并更新官网入口。官网与子域名分别持有浏览器登录会话，可以使用同一个网站账号登录。
