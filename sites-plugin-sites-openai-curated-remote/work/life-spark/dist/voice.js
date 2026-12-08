@@ -15,10 +15,17 @@ const firstLatency = $('#voice-first');
 const translationLatency = $('#voice-translation');
 const size = $('#voice-size');
 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+const modeSelect = $('#voice-mode');
 let quietCapture = false;
-const supported = () => window.isSecureContext && Boolean(quietCapture
-  ? navigator.mediaDevices?.getUserMedia
-  : SpeechRecognition);
+let classroomCapture = false;
+function selectedEngine() {
+  if (!window.isSecureContext) return null;
+  if (modeSelect.value === 'standard') return SpeechRecognition ? 'standard' : null;
+  if (!navigator.mediaDevices?.getUserMedia) return null;
+  if (classroomCapture && window.AudioContext) return 'classroom';
+  return quietCapture ? 'azure' : null;
+}
+const supported = () => Boolean(selectedEngine());
 
 let active;
 let reconnectTimer;
@@ -77,12 +84,26 @@ function updateClock() {
   remaining.textContent = `${Math.floor(seconds / 3600)}:${two(Math.floor(seconds / 60) % 60)}:${two(seconds % 60)}`;
 }
 
+function renderMode() {
+  const engine = selectedEngine();
+  const waiting = reconnectTimer !== undefined || resumeWhenOnline;
+  modeSelect.disabled = Boolean(active || waiting);
+  startButton.disabled = !(active || waiting || (allowed() && engine));
+  $('#voice-recognition-provider').textContent = engine === 'classroom'
+    ? '俄语在本机识别，音频不离开设备'
+    : engine === 'azure' ? '麦克风音频交由 Azure Speech 实时识别'
+      : engine === 'standard' ? '语音由浏览器语音服务识别' : '课堂静音收音当前不可用';
+}
+
+modeSelect.addEventListener('change', () => {
+  renderMode();
+  setStatus(supported() ? '可以开始收音。' : '当前设备或预览暂不支持所选方式。');
+});
+
 function applyAccess(result, receivedAt) {
   const prior = accessState;
   if (typeof result.quietCapture === 'boolean') quietCapture = result.quietCapture;
-  $('#voice-recognition-provider').textContent = quietCapture
-    ? '麦克风音频交由 Azure Speech 实时识别'
-    : '语音由浏览器语音服务识别';
+  if (typeof result.classroomCapture === 'boolean') classroomCapture = result.classroomCapture;
   accessState = result.state;
   const permitted = allowed();
   clearTimeout(trialCheck);
@@ -96,13 +117,14 @@ function applyAccess(result, receivedAt) {
   }
   loginLink.hidden = result.state === 'member';
   trialButton.hidden = result.state !== 'guest';
-  trialButton.disabled = !supported();
+  trialButton.disabled = false;
   startButton.hidden = !permitted;
-  startButton.disabled = !supported();
+  $('#voice-mode-label').hidden = !permitted;
   if (!permitted) stopRecognition(true);
+  renderMode();
   if (result.state === 'expired') setStatus('试用已结束，请登录继续使用。');
-  else if (!supported()) setStatus('此浏览器无法识别语音。请用支持语音识别的浏览器打开，例如 iPhone 上的 Safari。');
   else if (result.state === 'guest') setStatus('可免费试用 2 小时，也可以登录使用。');
+  else if (!supported()) setStatus('当前设备或预览无法启动课堂静音收音。');
   else if (prior !== result.state) setStatus('可以开始收音。');
 }
 
@@ -131,7 +153,7 @@ trialButton.addEventListener('click', async () => {
   } catch (error) {
     if (sequence === accessSequence) {
       setStatus(error.message);
-      trialButton.disabled = !supported();
+      trialButton.disabled = false;
     }
   }
 });
@@ -351,6 +373,7 @@ function finishRecognition(run, message, retry = false) {
     draft.job?.controller.abort();
   }
   startButton.textContent = retry ? '重试收音' : '开始收音';
+  renderMode();
   showPartial('');
   if (message) setStatus(message);
 }
@@ -363,6 +386,7 @@ function stopRecognition(immediately = false) {
   const run = active;
   if (!run) {
     if (waiting) startButton.textContent = '开始收音';
+    renderMode();
     return;
   }
   if (immediately) {
@@ -388,16 +412,21 @@ function reconnectRecognition() {
     } else {
       startButton.textContent = '重试收音';
       setStatus('识别已暂停，请重新开始。');
+      renderMode();
     }
   }, 750);
+  renderMode();
 }
 
 function beginRecognition(usedRecovery = false) {
-  const recognizer = quietCapture
-    ? window.createQuietVoiceCapture(signal => request('speech-token', {}, signal))
-    : new SpeechRecognition();
-  const run = { recognizer, usedRecovery, drafts: new Map() };
+  const engine = selectedEngine();
+  if (!engine) return;
+  const recognizer = engine === 'classroom' ? window.createClassroomCapture()
+    : engine === 'azure' ? window.createQuietVoiceCapture(signal => request('speech-token', {}, signal))
+      : new SpeechRecognition();
+  const run = { recognizer, engine, usedRecovery, drafts: new Map() };
   active = run;
+  renderMode();
   recognizer.lang = 'ru-RU';
   recognizer.continuous = true;
   recognizer.interimResults = true;
@@ -405,6 +434,7 @@ function beginRecognition(usedRecovery = false) {
   firstLatency.textContent = translationLatency.textContent = '—';
   setStatus('正在连接麦克风…');
 
+  recognizer.onloading = () => setStatus('正在准备本地俄语模型，首次载入约 45 MB…');
   recognizer.onstart = () => {
     if (active === run && !run.stopTimer) setStatus('正在听俄语…');
   };
@@ -456,6 +486,7 @@ function beginRecognition(usedRecovery = false) {
       'audio-capture': '找不到可用的麦克风。',
       'no-speech': '没有听到清楚的语音，请靠近麦克风后重试。',
       network: '语音识别服务连接不稳定，请重试收音。',
+      'local-model': '课堂静音识别启动失败，请重试。',
     };
     finishRecognition(run, messages[error] || '收音中断，请重试。', true);
   };
@@ -464,7 +495,7 @@ function beginRecognition(usedRecovery = false) {
     for (const draft of run.drafts.values()) {
       if (draft.tokens?.length) commitDraft(draft, draft.tokens, draft.tokens.length);
     }
-    const resume = !quietCapture && !run.stopTimer && run.receivedResult && allowed() && !document.hidden;
+    const resume = run.engine === 'standard' && !run.stopTimer && run.receivedResult && allowed() && !document.hidden;
     finishRecognition(run, '收音已结束，可以再次开始。');
     if (resume) beginRecognition(run.usedRecovery);
   };
@@ -485,14 +516,20 @@ startButton.addEventListener('click', () => {
 });
 
 window.addEventListener('offline', () => {
+  if (active?.engine === 'classroom') {
+    setStatus('俄语继续在本机识别。中文翻译需要联网。');
+    return;
+  }
   const resume = Boolean((active && !active.stopTimer) || reconnectTimer !== undefined);
   stopRecognition(true);
   resumeWhenOnline = resume;
   if (resume) startButton.textContent = '取消重连';
+  renderMode();
   setStatus(resume ? '网络已断开，恢复后会尝试重连。' : '网络已断开，请检查网络。');
 });
 window.addEventListener('online', async () => {
   await refreshAccess(true);
+  if (active?.engine === 'classroom') setStatus('网络已恢复，正在听俄语…');
   if (!resumeWhenOnline) return;
   resumeWhenOnline = false;
   if (allowed() && !startButton.disabled && !document.hidden) reconnectRecognition();

@@ -8,7 +8,7 @@ const cookieName = 'pangyi_trial';
 const dayMs = 86400000;
 const cacheTtlMs = 5 * 60000;
 
-function createVoiceApi({ stateDir, authUrl, publishableKey, speechKey, speechRegion, trialSeconds = 7200, trustedProxyHops = 0 }) {
+function createVoiceApi({ stateDir, authUrl, publishableKey, speechKey, speechRegion, classroomCapture = false, trialSeconds = 7200, trustedProxyHops = 0 }) {
   if (!Number.isSafeInteger(trialSeconds) || trialSeconds < 1 || trialSeconds > 7200 ||
       !Number.isSafeInteger(trustedProxyHops) || trustedProxyHops < 0) {
     throw new Error('Invalid voice trial or proxy settings');
@@ -175,7 +175,7 @@ function createVoiceApi({ stateDir, authUrl, publishableKey, speechKey, speechRe
 
       const signedIn = await isSignedIn(req);
       const current = access(req, signedIn);
-      if (route === 'status') return respond(200, { ...current, quietCapture });
+      if (route === 'status') return respond(200, { ...current, quietCapture, classroomCapture });
       if (route === 'trial') {
         if (current.state !== 'guest') return respond(200, current);
         const day = Math.floor(current.serverNow / dayMs);

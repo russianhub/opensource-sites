@@ -3,6 +3,15 @@ const root=path.join(__dirname,'dist');
 const types={'.html':'text/html;charset=utf-8','.css':'text/css;charset=utf-8','.js':'text/javascript;charset=utf-8','.webp':'image/webp','.jpg':'image/jpeg','.jpeg':'image/jpeg','.png':'image/png','.svg':'image/svg+xml','.ico':'image/x-icon','.json':'application/json'};
 const port=Number(process.argv[2])||4173;
 const localKey=process.env.VOICE_LOCAL_SUPABASE_PUBLISHABLE_KEY;
+const classroomDir=process.env.VOICE_CLASSROOM_ASSET_DIR;
+const classroomAssets=classroomDir&&new Map([
+  ['/voice-assets/vosk-0.0.8.js',[path.join(classroomDir,'vosk.js'),types['.js']]],
+  ['/voice-assets/vosk-ru-0.22.tar.gz',[path.join(classroomDir,'model.tar.gz'),'application/gzip']],
+]);
+if(classroomAssets){
+  for(const [file] of classroomAssets.values())fs.accessSync(file,fs.constants.R_OK);
+}
+
 if(localKey&&!/^sb_publishable_[a-zA-Z0-9_-]+$/.test(localKey)){
   throw new Error('VOICE_LOCAL_SUPABASE_PUBLISHABLE_KEY must be a local publishable key');
 }
@@ -11,6 +20,7 @@ const {createVoiceApi}=require('./voice-access.cjs');
 const publicAuth={};
 runInNewContext(fs.readFileSync(path.join(root,'auth-config.js'),'utf8'),{window:publicAuth});
 const voiceApi=createVoiceApi({
+  classroomCapture:Boolean(classroomAssets),
   speechKey:process.env.AZURE_SPEECH_KEY,
   speechRegion:process.env.AZURE_SPEECH_REGION,
   stateDir:process.env.VOICE_STATE_DIR||path.join(__dirname,'.voice-local'),
@@ -41,6 +51,21 @@ function proxyLocalSupabase(req,res){
 }
 http.createServer((req,res)=>{
   const requestPath=req.url.split('?')[0];
+  const asset=classroomAssets&&classroomAssets.get(requestPath);
+  if(asset&&(req.method==='GET'||req.method==='HEAD')){
+    const [file,type]=asset;
+    fs.stat(file,(error,stat)=>{
+      if(error||!stat.isFile()){res.writeHead(404).end();return}
+      const headers={'content-type':type,'content-length':stat.size,'cache-control':'public, max-age=86400'};
+      if(req.method==='HEAD'){res.writeHead(200,headers).end();return}
+      const stream=fs.createReadStream(file);
+      stream.on('error',()=>res.destroy());
+      res.on('close',()=>stream.destroy());
+      res.writeHead(200,headers);
+      stream.pipe(res);
+    });
+    return;
+  }
   const voiceRoute=/^\/api\/voice\/(status|trial|translate|speech-token)$/.exec(requestPath);
   if(voiceRoute)return voiceApi(req,res,voiceRoute[1]);
 

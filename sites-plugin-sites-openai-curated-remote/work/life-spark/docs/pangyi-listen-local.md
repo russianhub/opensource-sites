@@ -45,3 +45,16 @@ node --use-env-proxy benchmark-voice-translation.cjs
 同时给 Node 服务设置 `AZURE_SPEECH_KEY` 和 `AZURE_SPEECH_REGION`，再重启本地预览即可启用。Azure 长期密钥只在服务端，符合访问条件的会话获得短时识别令牌。浏览器直接采集麦克风并交给 Azure Speech，不启动 Web Speech 识别或播放声音。翻译仍由 MyMemory 提供。未配置时预览使用浏览器语音识别。
 
 用 iPhone Safari 打开 HTTPS 预览，保持手机静音，点击「开始收音」，确认有俄语和中文字幕，并检查启动、停止是否有系统提示音。Azure Speech 所需资源和可用额度由你的 Azure 账户提供。
+
+### 课堂静音模式
+
+页面默认选「课堂静音」。预览可使用浏览器内的 Vosk 俄语模型，或在配置了 Azure Speech 时使用独立采集。加载失败不会切换到 Web Speech。「普通收音（可能有提示音）」是明确的手动选择。
+
+课堂离线识别的本地测试资源放在 `VOICE_CLASSROOM_ASSET_DIR` 指定的目录。目录中需要 `vosk.js` 和 `model.tar.gz`。引擎为 [vosk-browser 0.0.8](https://cdn.jsdelivr.net/npm/vosk-browser@0.0.8/dist/vosk.js)，模型使用 [Vosk 小型俄语模型 0.22](https://alphacephei.com/vosk/models/vosk-model-small-ru-0.22.zip)。解压模型 ZIP，再把包含 `am`、`conf`、`graph` 等目录的完整模型目录打包成 `model.tar.gz`：
+
+```sh
+tar -czf model.tar.gz vosk-model-small-ru-0.22
+VOICE_CLASSROOM_ASSET_DIR=/path/to/classroom-assets node --use-env-proxy serve.cjs 3000
+```
+
+首次启动需下载约 45 MB 的模型和浏览器引擎，可在上课前加载。使用 Vosk 时麦克风音频在设备内识别，网页只把需要翻译的文本发给 MyMemory。会话开始后，即使暂时断网，俄语可继续识别；中文仍依赖网络。浏览器测试不能代替 iPhone 对系统提示音的真机检查。

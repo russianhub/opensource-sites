@@ -8,11 +8,12 @@
 <script>try{document.documentElement.dataset.mode=localStorage.getItem('sparkMode')||'light'}catch(e){}</script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css?v=52">
-<link rel="stylesheet" href="voice.css?v=5">
+<link rel="stylesheet" href="voice.css?v=6">
 <script defer src="auth-config.js?v=2"></script>
 <script defer src="auth-client.js?v=3"></script>
 <script defer src="voice-capture.js?v=1"></script>
-<script defer src="voice.js?v=7"></script>
+<script defer src="voice-classroom.js?v=1"></script>
+<script defer src="voice.js?v=8"></script>
 </head>
 <body>
 <div class="window">
@@ -23,6 +24,12 @@
     <h1>旁译听见</h1>
     <p id="voice-trial-time" hidden>游客试用剩余 <output id="voice-remaining">2:00:00</output></p>
     <div class="voice-controls">
+      <label id="voice-mode-label" hidden>收音方式
+        <select id="voice-mode">
+          <option value="quiet">课堂静音</option>
+          <option value="standard">普通收音（可能有提示音）</option>
+        </select>
+      </label>
       <button id="voice-start" type="button" disabled>开始收音</button>
       <button id="voice-trial" type="button" hidden>游客试用 2 小时</button>
       <a id="voice-login" href="auth.html?next=voice" target="_blank" rel="noopener" hidden>登录</a>
