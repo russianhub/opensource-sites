@@ -9,6 +9,25 @@ wrangler() {
   npx --yes wrangler@4.171.1 "$@"
 }
 
+CLOUDFLARE_ACCOUNT_ID="$(node -e '
+  const input = process.env.CLOUDFLARE_ACCOUNT_ID.trim();
+  const id = /^https:\/\/dash\.cloudflare\.com\/([0-9a-f]{32})(?:[/?#]|$)/i.exec(input)?.[1] || input;
+  if (!/^[0-9a-f]{32}$/i.test(id)) {
+    console.error("CLOUDFLARE_ACCOUNT_ID must be the 32-character Cloudflare Account ID or its dashboard URL.");
+    process.exitCode = 1;
+  } else process.stdout.write(id);
+')"
+export CLOUDFLARE_ACCOUNT_ID
+
+if [[ -z "${CLOUDFLARE_VOICE_D1_ID:-}" ]]; then
+  databases="$(wrangler d1 list --json)"
+  CLOUDFLARE_VOICE_D1_ID="$(node -e '
+    const rows = JSON.parse(require("node:fs").readFileSync(0, "utf8"));
+    process.stdout.write(rows.find(row => row.name === "pangyi-listen")?.uuid || "");
+  ' <<< "$databases")"
+fi
+: "${CLOUDFLARE_VOICE_D1_ID:?Create a D1 database named pangyi-listen or set CLOUDFLARE_VOICE_D1_ID}"
+export CLOUDFLARE_VOICE_D1_ID
 if [[ -z "${VOICE_CLASSROOM_ASSET_DIR:-}" ]]; then
   VOICE_CLASSROOM_ASSET_DIR="$(mktemp -d)"
   trap 'rm -rf -- "$VOICE_CLASSROOM_ASSET_DIR"' EXIT
@@ -26,14 +45,6 @@ CHECKSUMS
   )
 fi
 
-if [[ -z "${CLOUDFLARE_VOICE_D1_ID:-}" ]]; then
-  CLOUDFLARE_VOICE_D1_ID="$(wrangler d1 list --json | node -e '
-    const rows = JSON.parse(require("node:fs").readFileSync(0, "utf8"));
-    process.stdout.write(rows.find(row => row.name === "pangyi-listen")?.uuid || "");
-  ')"
-fi
-: "${CLOUDFLARE_VOICE_D1_ID:?Create a D1 database named pangyi-listen or set CLOUDFLARE_VOICE_D1_ID}"
-export CLOUDFLARE_VOICE_D1_ID
 node cloudflare/package.cjs
 config=cloudflare/generated/wrangler.json
 
