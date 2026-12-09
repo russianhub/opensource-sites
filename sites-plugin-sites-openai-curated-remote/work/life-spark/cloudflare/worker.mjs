@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { createVoiceHandler } from '../voice-api-core.cjs';
 
 const modelPath = '/voice-assets/vosk-ru-0.22.tar.gz';
+const dailyTranslationLimit = 400;
 let api;
 
 function buildApi(env) {
@@ -17,12 +18,12 @@ function buildApi(env) {
         env.VOICE_DB.prepare('DELETE FROM voice_ai_budget WHERE day < ?').bind(day),
         env.VOICE_DB.prepare(`
           INSERT INTO voice_ai_budget(day, count) VALUES (?, 1)
-          ON CONFLICT(day) DO UPDATE SET count = count + 1 WHERE count < 40
+          ON CONFLICT(day) DO UPDATE SET count = count + 1 WHERE count < ?
           RETURNING count
-        `).bind(day),
+        `).bind(day, dailyTranslationLimit),
       ]);
-      if (!quota.results.length) throw Object.assign(new Error('Daily test quota'), {
-        status: 429, failure: 'daily-test-limit', publicMessage: '今日中文翻译试用额度已用完。',
+      if (!quota.results.length) throw Object.assign(new Error('Daily translation quota'), {
+        status: 429, failure: 'daily-translation-limit', publicMessage: '今日全站中文翻译额度已用完，请明天再试。',
       });
       const result = await env.AI.run('@cf/meta/m2m100-1.2b', {
         text, source_lang: 'russian', target_lang: 'chinese',

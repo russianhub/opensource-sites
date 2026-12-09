@@ -72,7 +72,7 @@ async function request(action, body = {}, signal = AbortSignal.timeout(18000)) {
   const result = await response.json();
   if (response.status === 401 && action === 'translate') refreshAccess();
   if (!response.ok) {
-    throw Object.assign(new Error(result.error || '请登录后继续使用。'), { status: response.status });
+    throw Object.assign(new Error(result.error || '请登录后继续使用。'), { status: response.status, publicMessage: result.error });
   }
   return result;
 }
@@ -241,9 +241,11 @@ function addSegment(source, speculative) {
       recordLatency(translationLatency, $('#voice-translation-average'), duration,
         [...recentSegments.values()].filter(value => value !== null));
     }
-  }, () => {
-    document.getElementById(`voice-segment-${id}`)
-      ?.querySelector('.voice-translation').replaceChildren('翻译失败');
+  }, error => {
+    const message = error.publicMessage || (!navigator.onLine ? '网络已断开，暂时无法翻译。'
+      : error.name === 'AbortError' || error.name === 'TimeoutError' ? '翻译超时，请稍后再试。'
+        : '翻译服务暂不可用，请稍后重试。');
+    translation.textContent = message;
   });
 }
 
