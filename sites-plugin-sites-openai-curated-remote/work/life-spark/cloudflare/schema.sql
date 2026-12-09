@@ -12,3 +12,8 @@ CREATE TABLE IF NOT EXISTS voice_requests (
 );
 CREATE INDEX IF NOT EXISTS voice_requests_by_ip ON voice_requests (ip, happened_at);
 CREATE INDEX IF NOT EXISTS voice_requests_by_time ON voice_requests (happened_at);
+
+CREATE TABLE IF NOT EXISTS voice_ai_budget (
+  day INTEGER PRIMARY KEY,
+  count INTEGER NOT NULL
+);

@@ -25,7 +25,8 @@ async function build() {
   const voice = await fs.readFile(voicePage, 'utf8');
   const auth = await fs.readFile(authPage, 'utf8');
   await fs.writeFile(voicePage, voice.replace('href="index.html"', 'href="https://eyuxq.com/"')
-    .replace('href="agent.html">返回 AI 助理', 'href="https://eyuxq.com/">返回俄语星球'));
+    .replace('href="agent.html">返回 AI 助理', 'href="https://eyuxq.com/">返回俄语星球')
+    .replace('MyMemory 翻译', 'Cloudflare Workers AI 翻译'));
   await fs.writeFile(authPage, auth.replace('href="./"', 'href="voice.html"')
     .replace('href="account.html"', 'href="https://eyuxq.com/account.html"'));
 

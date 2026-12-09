@@ -5,10 +5,52 @@ const cookieName = 'pangyi_trial';
 const dayMs = 86400000;
 const cacheTtlMs = 5 * 60000;
 
+async function translateWithMyMemory(text) {
+  const parts = [];
+  let current = '';
+  for (const word of text.split(/\s+/)) {
+    const joined = current ? `${current} ${word}` : word;
+    if (Buffer.byteLength(joined) <= 500) {
+      current = joined;
+    } else {
+      if (current) parts.push(current);
+      current = '';
+      for (const char of word) {
+        if (Buffer.byteLength(current + char) > 500) {
+          parts.push(current);
+          current = '';
+        }
+        current += char;
+      }
+    }
+  }
+  if (current) parts.push(current);
+  // Node fetch pools HTTPS connections. All parts share a deadline and connection pool.
+  const signal = AbortSignal.timeout(1800);
+  const replies = await Promise.all(parts.map(async part => {
+    const query = new URLSearchParams({ q: part, langpair: 'ru|zh-CN' });
+    const response = await fetch(`https://api.mymemory.translated.net/get?${query}`, {
+      signal,
+    });
+    if (!response.ok) {
+      throw Object.assign(new Error('MyMemory HTTP error'), { failure: `provider-http-${response.status}` });
+    }
+    const result = await response.json();
+    if (Number(result.responseStatus) === 429 || Number(result.quotaFinished) === 1 ||
+        (Number(response.headers.get('retry-after')) > 0 && result.responseDetails)) {
+      throw Object.assign(new Error('MyMemory quota'), { status: 503, publicMessage: 'MyMemory 免费额度暂不可用，请稍后重试。' });
+    }
+    const reply = result.responseData?.translatedText?.trim();
+    if (Number(result.responseStatus) !== 200 || !reply) throw new Error('Invalid MyMemory response');
+    return reply;
+  }));
+  return replies.join(' ');
+}
+
 function createVoiceHandler({
   key, authUrl, publishableKey, speechKey, speechRegion,
   classroomCapture = false, trialSeconds = 7200, sharePending = true,
-  clientIp, startTrial, allowTranslation,
+  clientIp, startTrial, allowTranslation, translateText = translateWithMyMemory,
 }) {
   const quietCapture = Boolean(speechKey && /^[a-z0-9]+$/.test(speechRegion || ''));
   if ((speechKey || speechRegion) && !quietCapture) throw new Error('Both Azure Speech settings are required');
@@ -51,45 +93,7 @@ function createVoiceHandler({
     if (cached?.expiresAt > Date.now()) return cached.reply;
     if (sharePending && pending.has(hash)) return pending.get(hash);
     const request = (async () => {
-      const parts = [];
-      let current = '';
-      for (const word of text.split(/\s+/)) {
-        const joined = current ? `${current} ${word}` : word;
-        if (Buffer.byteLength(joined) <= 500) {
-          current = joined;
-        } else {
-          if (current) parts.push(current);
-          current = '';
-          for (const char of word) {
-            if (Buffer.byteLength(current + char) > 500) {
-              parts.push(current);
-              current = '';
-            }
-            current += char;
-          }
-        }
-      }
-      if (current) parts.push(current);
-      // Node fetch pools HTTPS connections. All parts share a deadline and connection pool.
-      const signal = AbortSignal.timeout(1800);
-      const replies = await Promise.all(parts.map(async part => {
-        const query = new URLSearchParams({ q: part, langpair: 'ru|zh-CN' });
-        const response = await fetch(`https://api.mymemory.translated.net/get?${query}`, {
-          signal,
-        });
-        if (!response.ok) {
-          throw Object.assign(new Error('MyMemory HTTP error'), { failure: `provider-http-${response.status}` });
-        }
-        const result = await response.json();
-        if (Number(result.responseStatus) === 429 || Number(result.quotaFinished) === 1 ||
-            (Number(response.headers.get('retry-after')) > 0 && result.responseDetails)) {
-          throw Object.assign(new Error('MyMemory quota'), { status: 503, publicMessage: 'MyMemory 免费额度暂不可用，请稍后重试。' });
-        }
-        const reply = result.responseData?.translatedText?.trim();
-        if (Number(result.responseStatus) !== 200 || !reply) throw new Error('Invalid MyMemory response');
-        return reply;
-      }));
-      const reply = replies.join(' ');
+      const reply = await translateText(text);
       if (translations.size >= 256) translations.delete(translations.keys().next().value);
       translations.set(hash, { reply, expiresAt: Date.now() + cacheTtlMs });
       return reply;

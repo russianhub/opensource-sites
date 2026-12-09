@@ -11,6 +11,26 @@ function buildApi(env) {
     publishableKey: env.VOICE_SUPABASE_PUBLISHABLE_KEY,
     classroomCapture: true,
     sharePending: false,
+    async translateText(text) {
+      const day = Math.floor(Date.now() / 86400000);
+      const [, quota] = await env.VOICE_DB.batch([
+        env.VOICE_DB.prepare('DELETE FROM voice_ai_budget WHERE day < ?').bind(day),
+        env.VOICE_DB.prepare(`
+          INSERT INTO voice_ai_budget(day, count) VALUES (?, 1)
+          ON CONFLICT(day) DO UPDATE SET count = count + 1 WHERE count < 40
+          RETURNING count
+        `).bind(day),
+      ]);
+      if (!quota.results.length) throw Object.assign(new Error('Daily test quota'), {
+        status: 429, failure: 'daily-test-limit', publicMessage: '今日中文翻译试用额度已用完。',
+      });
+      const result = await env.AI.run('@cf/meta/m2m100-1.2b', {
+        text, source_lang: 'russian', target_lang: 'chinese',
+      });
+      const reply = result.translated_text?.trim();
+      if (!reply) throw new Error('Empty Workers AI translation');
+      return reply;
+    },
     clientIp: req => req.headers['cf-connecting-ip'] || 'unknown',
     async startTrial(day, ip) {
       const [, result] = await env.VOICE_DB.batch([
