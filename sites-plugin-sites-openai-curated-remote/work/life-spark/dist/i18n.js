@@ -6,6 +6,11 @@
   const dict=(window.SPARK_I18N)||{en:{},ru:{}};
   const extra={
     en:{
+      "2026-12-07 共检查 171 个资源入口。133 个正常，20 个访问受限，18 个请求失败，需人工复核。仅凭自动检查结果不会删除资源。报告保留 30 天。":"The 7 December 2026 audit covered 171 links. 133 responded normally, 20 restricted access and 18 requests failed and need manual review. We keep reports for 30 days and never remove links on automated results alone.",
+      "查看 12 月 7 日巡检报告 ↗":"View the 7 December report ↗",
+      "状态更新于 2026-12-14。":"Status updated on 14 December 2026.",
+      "本页展示汇总数据，不包含个人学习记录。":"This page shows aggregate figures without individual study records.",
+      "外链巡检记录的是自动请求结果。账号、AI 对话和旁译听见涉及的服务与数据处理，请参阅各功能页面的说明。":"Link checks measure automated requests. See the account, AI chat and Pangyi Listen pages for details on their services and data use.",
       '俄语学习,俄语词典,俄语翻译,俄语入门,俄语资源,找语伴,旁译输入法':'Russian learning, Russian dictionaries, Russian translation, beginner Russian, Russian resources, language partners, Pangyi input',
       '俄语星球：171 个精选俄语学习与留学资源，每条都有推荐理由和评级':'Russian Hub: 171 picked resources for learning Russian and studying in Russia, each with a reason and a rating',
       '下载旁译':'Download Pangyi',
@@ -16,6 +21,11 @@
       '首次运行若出现 SmartScreen 提示，点「更多信息」→「仍要运行」（个人开发者，暂未购买代码签名证书）。安装后重启已打开的软件，按 Win + 空格 切换到「旁译」。':'On first launch SmartScreen may show a warning — click “More info” → “Run anyway” (independent developer, no code-signing certificate yet). After installing, restart open apps and press Win + Space to switch to Pangyi.'
     },
     ru:{
+      "2026-12-07 共检查 171 个资源入口。133 个正常，20 个访问受限，18 个请求失败，需人工复核。仅凭自动检查结果不会删除资源。报告保留 30 天。":"7 декабря 2026 года мы проверили 171 ссылку. Доступны 133, доступ ограничен для 20, ещё 18 запросов завершились ошибкой и требуют ручной проверки. Мы храним отчёты 30 дней и удаляем ссылки только после ручной проверки.",
+      "查看 12 月 7 日巡检报告 ↗":"Отчёт за 7 декабря ↗",
+      "状态更新于 2026-12-14。":"Статус обновлён 14 декабря 2026 года.",
+      "本页展示汇总数据，不包含个人学习记录。":"На странице приведены сводные данные без личных записей об учёбе.",
+      "外链巡检记录的是自动请求结果。账号、AI 对话和旁译听见涉及的服务与数据处理，请参阅各功能页面的说明。":"Проверка ссылок отражает результаты автоматических запросов. Подробнее об обработке данных см. на страницах аккаунта, чата с ИИ и Pangyi Listen.",
       '俄语学习,俄语词典,俄语翻译,俄语入门,俄语资源,找语伴,旁译输入法':'изучение русского, словари, перевод, русский для начинающих, ресурсы, языковые партнёры, ввод Pangyi',
       '俄语星球：171 个精选俄语学习与留学资源，每条都有推荐理由和评级':'Русская планета: 171 отобранных ресурсов для изучения русского и учёбы в России, и у каждого есть причина и оценка',
       '171 个入口，分成学语言、在俄生活、软件和资料。打开的是各网站自己的页面。':'171 записей: изучение языка, жизнь в России, программы и материалы. Каждая ссылка открывает страницу самого сайта.',

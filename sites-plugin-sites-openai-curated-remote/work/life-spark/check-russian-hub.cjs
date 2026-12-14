@@ -72,7 +72,7 @@ assert(html.includes('href="status.html"')&&sitemap.includes('/status.html'),'ex
 assert(fs.existsSync('../../../.github/workflows/link-audit.yml')&&fs.existsSync('../../../.github/ISSUE_TEMPLATE/user-test.yml')&&fs.existsSync('../../../docs/user-testing.md'),'expect scheduled audit and real-user testing evidence');
 assert(app.includes('assets/resource-icons/${s.key}.png')&&fs.existsSync('resource-icons-missing.json'),'expect local icon pipeline with documented fallbacks');
 assert(data.includes("url:'https://www.rbth.com/'")&&!data.includes('cn.rbth.com'),'expect current official Russia Beyond domain after link audit');
-assert(status.includes('98个正常、19个限制自动访问、4个待人工复核')&&status.includes('40187485463'),'expect published first audit evidence');
+assert(status.includes('133 个正常，20 个访问受限，18 个请求失败')&&status.includes('47787776825'),'expect published December audit evidence');
 assert(status.includes('<strong>171</strong>')&&JSON.parse(fs.readFileSync('resource-icons-missing.json','utf8')).length===0,'expect complete local-icon metrics');
 assert(sites.every(x=>fs.existsSync(`dist/assets/resource-icons/${x.key}.png`)),'every resource must have a local icon');
 assert(sites.filter(x=>x.cat==='russia').every(x=>x.url.startsWith('https://'))&&html.includes('先看官方，再办手续'),'expect safe Russia-study resources and official-process guidance');

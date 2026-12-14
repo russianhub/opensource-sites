@@ -42,10 +42,21 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: 查 pangyi 最新正式发布
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          curl -fsS --retry 3 "https://api.github.com/repos/${PANGYI_REPO}/releases/latest" -o release.json
+          headers=$(mktemp)
+          trap 'rm -f "$headers"' EXIT
+          if ! curl -fsS --retry 3 --connect-timeout 10 --max-time 40 \
+            -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            -D "$headers" "https://api.github.com/repos/${PANGYI_REPO}/releases/latest" -o release.json; then
+            echo "::error::Failed to read latest Pangyi release. Keeping the current manifest."
+            grep -Ei '^(HTTP/|x-ratelimit-(remaining|reset):|retry-after:|x-github-request-id:)' "$headers" || true
+            exit 1
+          fi
           TAG=$(python3 -c "import json;print(json.load(open('release.json'))['tag_name'])")
+          [[ "$TAG" =~ ^v[0-9A-Za-z._-]+$ ]] || { echo "::error::Invalid release tag"; exit 1; }
           echo "TAG=${TAG}" >> "$GITHUB_ENV"
           echo "latest release: ${TAG}"
 
