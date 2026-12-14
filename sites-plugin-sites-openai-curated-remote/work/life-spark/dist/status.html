@@ -12,6 +12,7 @@
 <script>try{document.documentElement.dataset.mode=localStorage.getItem('sparkMode')||'light'}catch(e){document.documentElement.dataset.mode='light'}</script>
 <link rel="icon" href="favicon.svg?v=44" type="image/svg+xml"><link rel="icon" href="favicon-32.png?v=44" sizes="32x32"><link rel="apple-touch-icon" href="favicon-180.png?v=44">
 <link rel="stylesheet" href="style.css?v=52">
+<style>@media(max-width:700px){.status-page .subpage-hero h1{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;hyphens:auto;font-size:clamp(28px,7vw,44px)}}</style>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="俄语星球">
 <meta property="og:title" content="俄语星球运营状态">
@@ -42,16 +43,16 @@
 
   <section class="status-block" aria-labelledby="quality-title"><div class="subpage-heading"><h2 id="quality-title">自动质量门</h2><p>每次上线前必须全部通过，否则GitHub Pages不会部署。</p></div><ul class="evidence-list"><li><b>资源数据</b><span>数量、分类、唯一键、HTTPS和重复URL</span></li><li><b>公开文件</b><span>类型白名单、单文件体积和必需资源</span></li><li><b>功能一致性</b><span>收藏、图标、静态目录、PWA和无障碍断言</span></li><li><b>构建同步</b><span>171项静态目录与资源数据必须完全一致</span></li></ul><a class="evidence-link" href="https://github.com/russianhub/opensource-sites/actions/workflows/pages.yml" target="_blank" rel="noopener">查看最近发布检查 ↗</a></section>
 
-  <section class="status-block" aria-labelledby="audit-title"><div class="subpage-heading"><h2 id="audit-title">每周外链巡检</h2><p>自动请求只能发现线索；地区网络、登录墙和反爬可能产生假失败。</p></div><p class="status-copy">首次云端巡检（2026-10-25，覆盖当时121项资源）：98个正常、19个限制自动访问、4个待人工复核。新增的俄罗斯留学与ИГУ入口已完成来源、HTTPS和重复项基础核验，将在下一轮定时任务中纳入云端巡检。每次报告保留30天，只有人工确认后才删除资源。</p><a class="evidence-link" href="https://github.com/russianhub/opensource-sites/actions/runs/40187485463" target="_blank" rel="noopener">查看首次巡检与JSON证据 ↗</a></section>
+  <section class="status-block" aria-labelledby="audit-title"><div class="subpage-heading"><h2 id="audit-title">每周外链巡检</h2><p>自动请求只能发现线索；地区网络、登录墙和反爬可能产生假失败。</p></div><p class="status-copy">2026-12-07 共检查 171 个资源入口。133 个正常，20 个访问受限，18 个请求失败，需人工复核。仅凭自动检查结果不会删除资源。报告保留 30 天。</p><a class="evidence-link" href="https://github.com/russianhub/opensource-sites/actions/runs/47787776825" target="_blank" rel="noopener">查看 12 月 7 日巡检报告 ↗</a></section>
 
-  <section class="status-block" aria-labelledby="privacy-status-title"><div class="subpage-heading"><h2 id="privacy-status-title">匿名指标与隐私</h2><p>当前没有后端，也没有接入第三方访问分析。</p></div><p class="status-copy">我们只公开不涉及个人行为的运营指标：资源数量、自动检查、失效报告和用户测试完成数。收藏、学习任务与连续天数只存在当前浏览器。若未来接入匿名统计，必须先在这里公开服务商、字段、保留期和退出方式。</p></section>
+  <section class="status-block" aria-labelledby="privacy-status-title"><div class="subpage-heading"><h2 id="privacy-status-title">匿名指标与隐私</h2><p>本页展示汇总数据，不包含个人学习记录。</p></div><p class="status-copy">外链巡检记录的是自动请求结果。账号、AI 对话和旁译听见涉及的服务与数据处理，请参阅各功能页面的说明。</p></section>
 
   <section class="status-block" aria-labelledby="testing-title"><div class="subpage-heading"><h2 id="testing-title">真实用户验收</h2><p>自动测试不能代替真实学习者。</p></div><p class="status-copy">当前状态：测试方案和匿名记录模板已完成，尚未获得3名真实参与者结果，因此不能声称可用性验收完成。</p><div class="open-links"><a href="test.html">开始站内5分钟测试 →</a><a href="https://github.com/russianhub/opensource-sites/blob/main/docs/user-testing.md" target="_blank" rel="noopener">查看验收方案 ↗</a></div></section>
 </main>
-<footer><div class="footer-title">公开不足，才有真正的改进。</div><div class="footer-links"><a href="about.html">关于我们</a><a href="submit.html">反馈与投稿</a><a href="https://github.com/russianhub/opensource-sites/issues" target="_blank" rel="noopener">公开待办</a></div><div class="footer-bottom"><strong>俄语星球</strong><span>状态更新于 2026-10-28。</span><a href="#">回到顶部 ↑</a></div></footer>
+<footer><div class="footer-title">公开不足，才有真正的改进。</div><div class="footer-links"><a href="about.html">关于我们</a><a href="submit.html">反馈与投稿</a><a href="https://github.com/russianhub/opensource-sites/issues" target="_blank" rel="noopener">公开待办</a></div><div class="footer-bottom"><strong>俄语星球</strong><span>状态更新于 2026-12-14。</span><a href="#">回到顶部 ↑</a></div></footer>
 </div>
 
 <script src="i18n-dict.js?v=1"></script>
-<script src="i18n.js?v=2"></script>
+<script src="i18n.js?v=2&status=20261214"></script>
 </body>
 </html>
