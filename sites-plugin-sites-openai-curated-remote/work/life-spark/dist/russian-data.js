@@ -135,7 +135,7 @@ window.RUSSIAN_SITES=[
   {cat:'russia',key:'russia-edu',name:'俄罗斯政府名额系统',desc:'查询政府奖学金项目、选拔考试和申请状态',url:'https://russia-edu.minobrnauki.gov.ru/',tag:'官方系统',rating:4,why_recommend:'用来查询政府奖学金项目、选拔考试和申请状态。',scene:['奖学金']},
   {cat:'russia',key:'gosuslugi',name:'Госуслуги',desc:'办理电子政务、迁移、证件、缴费和公共服务事项',url:'https://www.gosuslugi.ru/',tag:'政府服务',rating:4,why_recommend:'办理电子政务、迁移、证件、缴费和公共服务时从这里进。',scene:['官方办事']},
   {cat:'russia',key:'mvd-russia',name:'俄罗斯内务部',desc:'核对外国公民入境、停留、迁移登记与居留相关官方信息',url:'https://xn--b1aew.xn--p1ai/',tag:'迁移事务',rating:4,why_recommend:'用来核对外国公民入境、停留、迁移登记和居留信息。',scene:['迁移']},
-  {cat:'russia',key:'sfr-foreign',name:'俄罗斯社会基金 · 外国公民',desc:'查询外国公民办理 СНИЛС 和社会保险登记所需材料',url:'https://sfr.gov.ru/grazhdanam/inostrantsam/',tag:'证件办理',rating:4,why_recommend:'查询外国公民办理 СНИЛС 和社会保险登记所需材料。',scene:['证件']},
+  {cat:'russia',key:'sfr-foreign',name:'俄罗斯社会基金 · 外国公民',desc:'查询外国公民办理 СНИЛС 和社会保险登记所需材料',url:'https://sfr.gov.ru/grazhdanam/personificirovannyj_uchet/snils/',tag:'证件办理',rating:4,why_recommend:'查询外国公民办理 СНИЛС 和社会保险登记所需材料。',scene:['证件']},
   {cat:'russia',key:'nalog-russia',name:'俄罗斯联邦税务局',desc:'查询或办理 ИНН、个人税务与自雇相关官方服务',url:'https://www.nalog.gov.ru/',tag:'税务证件',rating:4,why_recommend:'用来查询或办理 ИНН、个人税务和自雇相关服务。',scene:['税务']},
   {cat:'russia',key:'nic-russia',name:'Главэкспертцентр',desc:'查询外国学历在俄罗斯的认证、认可与在线申请流程',url:'https://nic.gov.ru/',tag:'学历认证',rating:4,why_recommend:'查询外国学历在俄罗斯的认证、认可和在线申请。',scene:['学历认证']},
   {cat:'russia',key:'frdo',name:'ФРДО 教育证书核验',desc:'在俄罗斯教育监督局系统中核验学历和学习证明信息',url:'https://frdocabinet.obrnadzor.gov.ru/',tag:'官方核验',rating:4,why_recommend:'在教育监督局系统中核验学历和学习证明信息。',scene:['学历认证']},
